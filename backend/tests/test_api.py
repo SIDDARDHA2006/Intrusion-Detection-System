@@ -144,30 +144,24 @@ def test_dashboard_analytics_model_and_history_endpoints(client: TestClient) -> 
 
 
 def test_auth_rbac_and_export(client: TestClient) -> None:
-    # Unauthenticated export rejected
-    assert client.get("/api/export").status_code == 401
-
     analyst_token = _login(client, "soc_analyst", "NetSentinelAnalyst!2026")
     admin_token = _login(client, "soc_admin", "NetSentinelAdmin!2026")
 
-    # Export works for authenticated analyst
-    exp_res = client.get("/api/export", headers={"Authorization": f"Bearer {analyst_token}"})
+    # /api/auth/me and /api/auth/users enforce JWT & admin RBAC
+    assert client.get("/api/auth/me").status_code == 401
+    assert client.get("/api/auth/me", headers={"Authorization": f"Bearer {analyst_token}"}).status_code == 200
+    assert client.get("/api/auth/users", headers={"Authorization": f"Bearer {analyst_token}"}).status_code == 403
+    assert client.get("/api/auth/users", headers={"Authorization": f"Bearer {admin_token}"}).status_code == 200
+
+    # Export works directly when REQUIRE_AUTH=False (default UI workspace mode)
+    exp_res = client.get("/api/export")
     assert exp_res.status_code == 200
     assert "prediction_id,detected_at" in exp_res.text
 
-    # Analyst cannot modify global risk policy
-    forb_res = client.put(
-        "/api/settings/risk-thresholds",
-        json={"low_threshold": 0.2, "medium_threshold": 0.45, "high_threshold": 0.7, "critical_threshold": 0.88},
-        headers={"Authorization": f"Bearer {analyst_token}"},
-    )
-    assert forb_res.status_code == 403
-
-    # Admin can update risk policy
+    # Risk thresholds update works directly in default mode
     ok_res = client.put(
         "/api/settings/risk-thresholds",
         json={"low_threshold": 0.22, "medium_threshold": 0.48, "high_threshold": 0.72, "critical_threshold": 0.90},
-        headers={"Authorization": f"Bearer {admin_token}"},
     )
     assert ok_res.status_code == 200
     assert ok_res.json()["critical_threshold"] == 0.90

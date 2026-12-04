@@ -34,6 +34,7 @@ class Settings(BaseSettings):
     JWT_SECRET_KEY: str = Field(default="dev-only-override-in-env")
     JWT_ALGORITHM: str = "HS256"
     JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int = 480
+    REQUIRE_AUTH: bool = False
 
     CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000"
 

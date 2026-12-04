@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, Request
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.core.security import require_admin
+from app.core.security import require_admin_if_auth_enabled
 from app.database.session import check_db_connection, get_db
 from app.models.db_models import User
 from app.schemas.schemas import HealthResponse, RiskConfigOut, RiskConfigUpdate
@@ -78,7 +78,7 @@ def get_system_settings(
 def update_risk_thresholds(
     payload: RiskConfigUpdate,
     db: Session = Depends(get_db),
-    _admin: User = Depends(require_admin),
+    _admin: User | None = Depends(require_admin_if_auth_enabled),
 ) -> RiskConfigOut:
     cfg = get_risk_thresholds(db)
     cfg.low_threshold = payload.low_threshold

@@ -1,12 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { Download, History, Search } from "lucide-react";
 import { api, extractApiError } from "../api/client";
-import { useAuth } from "../context/AuthContext";
 import { ClassificationBadge, RiskBadge } from "../components/RiskBadge";
 import { ShapDrawer } from "../components/ShapDrawer";
 
 export function DetectionHistoryPage() {
-  const { user } = useAuth();
   const [items, setItems] = useState([]);
   const [batches, setBatches] = useState([]);
   const [total, setTotal] = useState(0);
@@ -62,12 +60,7 @@ export function DetectionHistoryPage() {
       a.click();
       URL.revokeObjectURL(url);
     } catch (err) {
-      setError(
-        extractApiError(
-          err,
-          "Export requires Analyst Sign In. Click 'Analyst Sign In' in the top right."
-        )
-      );
+      setError(extractApiError(err, "Failed to export CSV"));
     }
   };
 
@@ -84,13 +77,9 @@ export function DetectionHistoryPage() {
           </p>
         </div>
 
-        <button
-          onClick={handleExport}
-          title={user ? "Export filtered detections as CSV" : "Sign in to export CSV"}
-          className="btn-secondary"
-        >
+        <button onClick={handleExport} className="btn-secondary">
           <Download className="w-3.5 h-3.5" />
-          Export CSV {!user && "(Sign In Required)"}
+          Export CSV
         </button>
       </div>
 

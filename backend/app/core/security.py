@@ -85,3 +85,22 @@ def require_admin(current_user: User = Depends(get_current_user)) -> User:
             detail="Administrator role is required for this operation.",
         )
     return current_user
+
+
+def get_optional_or_required_user(
+    token: str | None = Depends(oauth2_scheme),
+    db: Session = Depends(get_db),
+) -> User | None:
+    if settings.REQUIRE_AUTH:
+        return get_current_user(token=token, db=db)
+    return get_optional_user(token=token, db=db)
+
+
+def require_admin_if_auth_enabled(
+    token: str | None = Depends(oauth2_scheme),
+    db: Session = Depends(get_db),
+) -> User | None:
+    if settings.REQUIRE_AUTH:
+        user = get_current_user(token=token, db=db)
+        return require_admin(user)
+    return get_optional_user(token=token, db=db)

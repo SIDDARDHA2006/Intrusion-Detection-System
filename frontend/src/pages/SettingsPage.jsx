@@ -1,10 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { CheckCircle2, Database, Server, Settings as SettingsIcon, Sliders } from "lucide-react";
 import { api, extractApiError } from "../api/client";
-import { useAuth } from "../context/AuthContext";
 
 export function SettingsPage() {
-  const { user, login } = useAuth();
   const [settingsData, setSettingsData] = useState(null);
   const [thresholds, setThresholds] = useState({
     low_threshold: 0.2,
@@ -50,7 +48,7 @@ export function SettingsPage() {
       });
       setMessage("Risk policy thresholds persisted to PostgreSQL.");
     } catch (err) {
-      setError(extractApiError(err, "Updating thresholds requires SOC Admin authentication."));
+      setError(extractApiError(err, "Failed to update risk thresholds."));
     } finally {
       setSaving(false);
     }
@@ -135,27 +133,16 @@ export function SettingsPage() {
       </div>
 
       <form onSubmit={handleSaveThresholds} className="soc-card p-6 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-blue-50 border border-blue-200">
-              <Sliders className="w-4 h-4 text-blue-600" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-slate-900">Configurable Threat Risk Thresholds</h2>
-              <p className="text-xs text-slate-500">
-                Maps ANN attack probability (1 - P(BENIGN)) to SOC risk levels. Distinct from calibrated probability.
-              </p>
-            </div>
+        <div className="flex items-center gap-2.5">
+          <div className="p-2 rounded-lg bg-blue-50 border border-blue-200">
+            <Sliders className="w-4 h-4 text-blue-600" />
           </div>
-          {user?.role !== "admin" && (
-            <button
-              type="button"
-              onClick={() => login("soc_admin", "NetSentinelAdmin!2026")}
-              className="text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3 py-1.5 rounded-lg transition shrink-0"
-            >
-              Sign In as SOC Admin to Edit
-            </button>
-          )}
+          <div>
+            <h2 className="text-base font-bold text-slate-900">Configurable Threat Risk Thresholds</h2>
+            <p className="text-xs text-slate-500">
+              Maps ANN attack probability (1 - P(BENIGN)) to SOC risk levels. Distinct from calibrated probability.
+            </p>
+          </div>
         </div>
 
         {message && (

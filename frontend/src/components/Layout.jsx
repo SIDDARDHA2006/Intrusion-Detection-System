@@ -9,16 +9,12 @@ import {
   FileSearch,
   History,
   LayoutDashboard,
-  LogIn,
-  LogOut,
   Menu,
   Settings,
   ShieldCheck,
   X,
 } from "lucide-react";
 import { api } from "../api/client";
-import { useAuth } from "../context/AuthContext";
-import { AuthModal } from "./AuthModal";
 
 const NAV_GROUPS = [
   {
@@ -45,10 +41,8 @@ const NAV_GROUPS = [
 ];
 
 export function Layout() {
-  const { user, logout } = useAuth();
   const [health, setHealth] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [authModalOpen, setAuthModalOpen] = useState(false);
 
   useEffect(() => {
     api
@@ -197,29 +191,10 @@ export function Layout() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            {user ? (
-              <div className="flex items-center gap-3">
-                <div className="text-right hidden sm:block">
-                  <p className="text-xs font-semibold text-slate-900">{user.full_name}</p>
-                  <p className="text-[10px] text-blue-600 uppercase tracking-widest font-bold">
-                    {user.role}
-                  </p>
-                </div>
-                <button onClick={logout} className="btn-secondary py-1.5 px-3">
-                  <LogOut className="w-3.5 h-3.5" />
-                  Sign Out
-                </button>
-              </div>
-            ) : (
-              <button
-                onClick={() => setAuthModalOpen(true)}
-                className="btn-primary py-1.5 px-3.5"
-              >
-                <LogIn className="w-3.5 h-3.5" />
-                Analyst Sign In
-              </button>
-            )}
+          <div className="hidden sm:flex items-center gap-2 text-xs text-slate-500 font-medium">
+            <span>CICIDS2017</span>
+            <span className="text-slate-300">•</span>
+            <span>SHAP Explainable AI</span>
           </div>
         </header>
 
@@ -227,8 +202,6 @@ export function Layout() {
           <Outlet />
         </main>
       </div>
-
-      {authModalOpen && <AuthModal onClose={() => setAuthModalOpen(false)} />}
     </div>
   );
 }

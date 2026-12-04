@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.rate_limit import limiter
-from app.core.security import get_current_user, get_optional_user
+from app.core.security import get_optional_or_required_user, get_optional_user
 from app.database.session import get_db
 from app.models.db_models import AnalysisHistory, ThreatDetection, TrafficRecord, User
 from app.schemas.schemas import (
@@ -296,7 +296,7 @@ def export_detections_csv(
     start_date: datetime | None = Query(default=None),
     end_date: datetime | None = Query(default=None),
     db: Session = Depends(get_db),
-    _current_user: User = Depends(get_current_user),
+    _current_user: User | None = Depends(get_optional_or_required_user),
 ) -> StreamingResponse:
     query = db.query(ThreatDetection, TrafficRecord).join(
         TrafficRecord, ThreatDetection.traffic_record_id == TrafficRecord.id
