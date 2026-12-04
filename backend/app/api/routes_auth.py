@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
@@ -10,9 +10,11 @@ from app.core.security import (
     create_access_token,
     get_current_user,
     get_password_hash,
+    require_admin_if_auth_enabled,
     require_admin,
     verify_password,
 )
+from app.core.rate_limit import limiter
 from app.database.session import get_db
 from app.models.db_models import User
 from app.schemas.schemas import TokenResponse, UserCreate, UserLogin, UserOut
@@ -21,7 +23,8 @@ router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 
 
 @router.post("/login", response_model=TokenResponse)
-def login_json(payload: UserLogin, db: Session = Depends(get_db)) -> TokenResponse:
+@limiter.limit("10/minute")
+def login_json(request: Request, payload: UserLogin, db: Session = Depends(get_db)) -> TokenResponse:
     user = db.query(User).filter(User.username == payload.username).first()
     if user is None or not verify_password(payload.password, user.hashed_password):
         raise HTTPException(
@@ -36,15 +39,27 @@ def login_json(payload: UserLogin, db: Session = Depends(get_db)) -> TokenRespon
 
 
 @router.post("/token", response_model=TokenResponse, include_in_schema=False)
+@limiter.limit("10/minute")
 def login_oauth_form(
+    request: Request,
     form_data: OAuth2PasswordRequestForm = Depends(),
     db: Session = Depends(get_db),
 ) -> TokenResponse:
-    return login_json(UserLogin(username=form_data.username, password=form_data.password), db=db)
+    return login_json(
+        request=request,
+        payload=UserLogin(username=form_data.username, password=form_data.password),
+        db=db,
+    )
 
 
 @router.post("/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)
-def register(payload: UserCreate, db: Session = Depends(get_db)) -> UserOut:
+@limiter.limit("10/minute")
+def register(
+    request: Request,
+    payload: UserCreate,
+    db: Session = Depends(get_db),
+    _admin: User | None = Depends(require_admin_if_auth_enabled),
+) -> UserOut:
     existing = (
         db.query(User)
         .filter((User.username == payload.username) | (User.email == payload.email))

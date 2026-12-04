@@ -1,10 +1,11 @@
 import React from "react";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { OverviewPage } from "../pages/OverviewPage";
 import { TrafficAnalysisPage } from "../pages/TrafficAnalysisPage";
 import { ModelPerformancePage } from "../pages/ModelPerformancePage";
+import { LoginPage } from "../pages/LoginPage";
 import { api } from "../api/client";
 
 vi.mock("../api/client", () => ({
@@ -151,5 +152,32 @@ describe("NetSentinel Frontend Pages", () => {
       expect(screen.getByText("v1.1.0")).toBeInTheDocument();
       expect(screen.getAllByText("98.50%").length).toBeGreaterThan(0);
     });
+  });
+
+  it("authenticates production users and stores the access token", async () => {
+    api.get.mockResolvedValueOnce({ data: { environment: "production" } });
+    api.post.mockResolvedValueOnce({ data: { access_token: "test-access-token" } });
+    const storage = { setItem: vi.fn() };
+    vi.stubGlobal("localStorage", storage);
+
+    render(
+      <MemoryRouter>
+        <LoginPage />
+      </MemoryRouter>,
+    );
+
+    await screen.findByLabelText("Username");
+    fireEvent.change(screen.getByLabelText("Username"), { target: { value: "admin" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "test-password" } });
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+
+    await waitFor(() => {
+      expect(api.post).toHaveBeenCalledWith("/auth/login", {
+        username: "admin",
+        password: "test-password",
+      });
+      expect(storage.setItem).toHaveBeenCalledWith("netsentinel_token", "test-access-token");
+    });
+    vi.unstubAllGlobals();
   });
 });

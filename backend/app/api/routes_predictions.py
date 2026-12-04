@@ -33,7 +33,11 @@ from app.services.detection_service import (
 )
 from app.services.ml_engine import MLEngine
 
-router = APIRouter(prefix="/api", tags=["Intrusion Detection"])
+router = APIRouter(
+    prefix="/api",
+    tags=["Intrusion Detection"],
+    dependencies=[Depends(get_optional_or_required_user)],
+)
 settings = get_settings()
 
 

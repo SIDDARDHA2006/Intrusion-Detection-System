@@ -15,6 +15,18 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const isLoginRequest = error.config?.url?.endsWith("/auth/login");
+    if (error.response?.status === 401 && !isLoginRequest && window.location.pathname !== "/login") {
+      localStorage.removeItem("netsentinel_token");
+      window.location.assign("/login");
+    }
+    return Promise.reject(error);
+  },
+);
+
 export function extractApiError(err, fallback = "Request failed") {
   if (err?.response?.data?.detail) {
     const detail = err.response.data.detail;

@@ -1,6 +1,6 @@
 # NetSentinel – Intelligent Network Intrusion Detection System
 
-**NetSentinel** is an end-to-end, AI-powered Network Intrusion Detection System (NIDS) that analyzes network flow records using a trained **TensorFlow/Keras Artificial Neural Network (ANN)**, provides **SHAP explainability**, persists traffic records and threat alerts in **PostgreSQL**, and delivers a dark-themed Security Operations Center (**SOC**) web dashboard built with **React, Vite, Tailwind CSS, and Recharts**.
+**NetSentinel** is an end-to-end, AI-powered Network Intrusion Detection System (NIDS) that analyzes network flow records using a trained **TensorFlow/Keras Artificial Neural Network (ANN)**, provides **SHAP explainability**, persists traffic records and threat alerts in **PostgreSQL**, and delivers a bright enterprise-style Security Operations Center (**SOC**) web dashboard built with **React, Vite, Tailwind CSS, and Recharts**.
 
 ---
 
@@ -241,7 +241,7 @@ PostgreSQL tables managed via SQLAlchemy ORM and Alembic (`backend/alembic/versi
 ```bash
 cd netsentinel
 cp .env.example .env
-# Edit .env with a secure JWT_SECRET_KEY and PostgreSQL credentials
+# Set a unique JWT_SECRET_KEY and PostgreSQL credentials in .env
 
 # 1. Create Python 3.12 virtualenv and install dependencies
 python3.12 -m venv .venv
@@ -276,16 +276,19 @@ npm run dev
 ```
 Open `http://127.0.0.1:5173` (UI) and `http://127.0.0.1:8000/docs` (Swagger API).
 
-Demo environment accounts seeded automatically on first startup:
+Local development seeds demo accounts automatically when the database is empty. These credentials are for local demo use only and must never be used in a deployed environment:
 - **Admin:** `soc_admin` / `NetSentinelAdmin!2026`
 - **Analyst:** `soc_analyst` / `NetSentinelAnalyst!2026`
 
 ### Option B: Docker Compose
 ```bash
 cp .env.example .env
-# Set POSTGRES_PASSWORD and JWT_SECRET_KEY in .env
+# Set unique POSTGRES_PASSWORD, JWT_SECRET_KEY, and bootstrap admin values in .env.
+# Generate random values with: openssl rand -hex 32
 docker compose up --build
 ```
+Compose enables required authentication, rejects weak/missing production secrets, and creates the initial administrator from `BOOTSTRAP_ADMIN_USERNAME`, `BOOTSTRAP_ADMIN_EMAIL`, and `BOOTSTRAP_ADMIN_PASSWORD`. Use a unique bootstrap password of at least 12 characters. In production, new account registration requires an authenticated administrator. The frontend prompts for credentials at `http://localhost:3000`; the bootstrap password is not stored in the repository. The public health endpoint remains available for container checks.
+
 Frontend: `http://localhost:3000` | Backend API: `http://localhost:8000/docs`
 
 ### Running Automated Tests

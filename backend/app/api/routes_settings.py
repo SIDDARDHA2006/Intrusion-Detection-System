@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, Request
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.core.security import require_admin_if_auth_enabled
+from app.core.security import get_optional_or_required_user, require_admin_if_auth_enabled
 from app.database.session import check_db_connection, get_db
 from app.models.db_models import User
 from app.schemas.schemas import HealthResponse, RiskConfigOut, RiskConfigUpdate
@@ -47,6 +47,7 @@ def health_check(
 def get_system_settings(
     db: Session = Depends(get_db),
     engine: MLEngine = Depends(get_ml_engine),
+    _user: User | None = Depends(get_optional_or_required_user),
 ) -> dict[str, Any]:
     cfg = get_risk_thresholds(db)
     db_ok = check_db_connection(db)

@@ -21,8 +21,32 @@ def init_database(db: Session) -> None:
     """Create tables if absent, seed default SOC users/config, and sync ML model registry."""
     Base.metadata.create_all(bind=engine)
 
-    # Seed default admin and analyst accounts only if users table is empty
-    if db.query(User).count() == 0:
+    if settings.APP_ENV.lower() == "production":
+        admin = db.query(User).filter(User.username == settings.BOOTSTRAP_ADMIN_USERNAME).first()
+        if admin is None:
+            admin = User(
+                username=settings.BOOTSTRAP_ADMIN_USERNAME,
+                email=settings.BOOTSTRAP_ADMIN_EMAIL,
+                full_name="NetSentinel Administrator",
+                hashed_password="",
+                role="admin",
+                is_active=True,
+            )
+            db.add(admin)
+        admin.email = settings.BOOTSTRAP_ADMIN_EMAIL
+        admin.hashed_password = get_password_hash(settings.BOOTSTRAP_ADMIN_PASSWORD)
+        admin.role = "admin"
+        admin.is_active = True
+        for demo_user in (
+            db.query(User)
+            .filter(User.username.in_(("soc_admin", "soc_analyst")))
+            .all()
+        ):
+            if demo_user.id != admin.id:
+                demo_user.is_active = False
+        db.commit()
+        logger.info("Initialized SOC user accounts.")
+    elif db.query(User).count() == 0:
         admin = User(
             username="soc_admin",
             email="admin@netsentinel.local",
@@ -41,7 +65,7 @@ def init_database(db: Session) -> None:
         )
         db.add_all([admin, analyst])
         db.commit()
-        logger.info("Seeded default SOC admin & analyst accounts.")
+        logger.info("Seeded local demo SOC accounts.")
 
     if db.query(RiskConfiguration).count() == 0:
         db.add(

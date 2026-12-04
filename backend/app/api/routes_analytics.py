@@ -11,8 +11,9 @@ from sqlalchemy import desc, func
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
+from app.core.security import get_optional_or_required_user
 from app.database.session import get_db
-from app.models.db_models import ThreatDetection
+from app.models.db_models import ThreatDetection, User
 from app.schemas.schemas import DashboardStatsResponse
 from app.services.detection_service import build_dashboard_stats
 from app.services.ml_engine import MLEngine
@@ -29,6 +30,7 @@ def get_ml_engine(request: Request) -> MLEngine:
 def get_dashboard_stats(
     db: Session = Depends(get_db),
     engine: MLEngine = Depends(get_ml_engine),
+    _user: User | None = Depends(get_optional_or_required_user),
 ) -> DashboardStatsResponse:
     return DashboardStatsResponse(**build_dashboard_stats(db, engine))
 
@@ -37,6 +39,7 @@ def get_dashboard_stats(
 def get_attack_analytics(
     db: Session = Depends(get_db),
     engine: MLEngine = Depends(get_ml_engine),
+    _user: User | None = Depends(get_optional_or_required_user),
 ) -> dict[str, Any]:
     total = db.query(func.count(ThreatDetection.id)).scalar() or 0
     benign = (
@@ -111,7 +114,10 @@ def get_attack_analytics(
 
 
 @router.get("/model/metrics")
-def get_model_metrics(engine: MLEngine = Depends(get_ml_engine)) -> dict[str, Any]:
+def get_model_metrics(
+    engine: MLEngine = Depends(get_ml_engine),
+    _user: User | None = Depends(get_optional_or_required_user),
+) -> dict[str, Any]:
     if not engine.loaded:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -134,7 +140,10 @@ def get_model_metrics(engine: MLEngine = Depends(get_ml_engine)) -> dict[str, An
 
 
 @router.get("/model/info")
-def get_model_info(engine: MLEngine = Depends(get_ml_engine)) -> dict[str, Any]:
+def get_model_info(
+    engine: MLEngine = Depends(get_ml_engine),
+    _user: User | None = Depends(get_optional_or_required_user),
+) -> dict[str, Any]:
     if not engine.loaded:
         return {
             "loaded": False,

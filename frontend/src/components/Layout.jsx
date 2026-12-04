@@ -12,6 +12,7 @@ import {
   Menu,
   Settings,
   ShieldCheck,
+  LogOut,
   X,
 } from "lucide-react";
 import { api } from "../api/client";
@@ -43,6 +44,7 @@ const NAV_GROUPS = [
 export function Layout() {
   const [health, setHealth] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const hasToken = Boolean(localStorage.getItem("netsentinel_token"));
 
   useEffect(() => {
     api
@@ -196,6 +198,19 @@ export function Layout() {
             <span className="text-slate-300">•</span>
             <span>SHAP Explainable AI</span>
           </div>
+          {hasToken && (
+            <button
+              type="button"
+              onClick={() => {
+                localStorage.removeItem("netsentinel_token");
+                window.location.assign("/login");
+              }}
+              className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            >
+              <LogOut className="h-4 w-4" />
+              Sign out
+            </button>
+          )}
         </header>
 
         <main className="flex-1 p-4 lg:p-8 max-w-[1520px] w-full mx-auto">

@@ -5,7 +5,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
@@ -35,6 +35,9 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int = 480
     REQUIRE_AUTH: bool = False
+    BOOTSTRAP_ADMIN_USERNAME: str = ""
+    BOOTSTRAP_ADMIN_EMAIL: str = ""
+    BOOTSTRAP_ADMIN_PASSWORD: str = ""
 
     CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000"
 
@@ -51,6 +54,27 @@ class Settings(BaseSettings):
     MAX_UPLOAD_SIZE_MB: int = 25
     MAX_BATCH_RECORDS: int = 5000
     RATE_LIMIT_PER_MINUTE: int = 120
+
+    @model_validator(mode="after")
+    def validate_production_security(self) -> "Settings":
+        if self.APP_ENV.lower() == "production":
+            if not self.REQUIRE_AUTH:
+                raise ValueError("REQUIRE_AUTH must be enabled in production.")
+            if self.JWT_SECRET_KEY == "dev-only-override-in-env" or len(self.JWT_SECRET_KEY) < 32:
+                raise ValueError("JWT_SECRET_KEY must contain at least 32 characters in production.")
+            if not all(
+                (
+                    self.BOOTSTRAP_ADMIN_USERNAME,
+                    self.BOOTSTRAP_ADMIN_EMAIL,
+                    self.BOOTSTRAP_ADMIN_PASSWORD,
+                )
+            ):
+                raise ValueError(
+                    "Bootstrap admin username, email, and password must be configured in production."
+                )
+            if len(self.BOOTSTRAP_ADMIN_PASSWORD) < 12:
+                raise ValueError("BOOTSTRAP_ADMIN_PASSWORD must contain at least 12 characters.")
+        return self
 
     @property
     def cors_origins_list(self) -> list[str]:

@@ -9,11 +9,13 @@ import { AttackAnalyticsPage } from "./pages/AttackAnalyticsPage";
 import { ModelPerformancePage } from "./pages/ModelPerformancePage";
 import { DetectionHistoryPage } from "./pages/DetectionHistoryPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { LoginPage } from "./pages/LoginPage";
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/login" element={<LoginPage />} />
         <Route path="/" element={<Layout />}>
           <Route index element={<OverviewPage />} />
           <Route path="monitoring" element={<LiveMonitoringPage />} />

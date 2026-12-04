@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
+from pydantic import ValidationError
 from fastapi.testclient import TestClient
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -20,6 +21,9 @@ TEST_DB_PATH = BACKEND_DIR / "tests" / "test_netsentinel.db"
 os.environ["DATABASE_URL"] = f"sqlite:///{TEST_DB_PATH}"
 
 from app.main import app  # noqa: E402
+from app.core.config import Settings, get_settings  # noqa: E402
+from app.database.init_db import init_database  # noqa: E402
+from app.database.session import SessionLocal  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -165,3 +169,107 @@ def test_auth_rbac_and_export(client: TestClient) -> None:
     )
     assert ok_res.status_code == 200
     assert ok_res.json()["critical_threshold"] == 0.90
+
+    settings = get_settings()
+    settings.REQUIRE_AUTH = True
+    try:
+        assert client.get("/api/dashboard/stats").status_code == 401
+        assert (
+            client.get(
+                "/api/dashboard/stats",
+                headers={"Authorization": f"Bearer {analyst_token}"},
+            ).status_code
+            == 200
+        )
+        assert client.get("/api/export").status_code == 401
+        assert client.get("/api/history").status_code == 401
+        assert client.post(
+            "/api/predict",
+            json={"features": _sample_feature_payload()},
+        ).status_code == 401
+        register_payload = {
+            "username": "registered_analyst",
+            "email": "registered@example.com",
+            "full_name": "Registered Analyst",
+            "password": "registered-password",
+        }
+        assert client.post("/api/auth/register", json=register_payload).status_code == 401
+        assert (
+            client.post(
+                "/api/auth/register",
+                json=register_payload,
+                headers={"Authorization": f"Bearer {admin_token}"},
+            ).status_code
+            == 201
+        )
+        assert client.get("/api/settings").status_code == 401
+        assert (
+            client.get(
+                "/api/settings",
+                headers={"Authorization": f"Bearer {analyst_token}"},
+            ).status_code
+            == 200
+        )
+        assert client.put(
+            "/api/settings/risk-thresholds",
+            json={
+                "low_threshold": 0.22,
+                "medium_threshold": 0.48,
+                "high_threshold": 0.72,
+                "critical_threshold": 0.90,
+            },
+        ).status_code == 401
+        assert client.put(
+            "/api/settings/risk-thresholds",
+            json={
+                "low_threshold": 0.22,
+                "medium_threshold": 0.48,
+                "high_threshold": 0.72,
+                "critical_threshold": 0.90,
+            },
+            headers={"Authorization": f"Bearer {analyst_token}"},
+        ).status_code == 403
+    finally:
+        settings.REQUIRE_AUTH = False
+
+    original_app_env = settings.APP_ENV
+    settings.APP_ENV = "production"
+    settings.REQUIRE_AUTH = True
+    settings.BOOTSTRAP_ADMIN_USERNAME = "prod_bootstrap_admin"
+    settings.BOOTSTRAP_ADMIN_EMAIL = "prod-bootstrap@example.invalid"
+    settings.BOOTSTRAP_ADMIN_PASSWORD = "bootstrap-password-for-tests"
+    db = SessionLocal()
+    try:
+        init_database(db)
+    finally:
+        db.close()
+        settings.APP_ENV = original_app_env
+        settings.REQUIRE_AUTH = False
+        settings.BOOTSTRAP_ADMIN_USERNAME = ""
+        settings.BOOTSTRAP_ADMIN_EMAIL = ""
+        settings.BOOTSTRAP_ADMIN_PASSWORD = ""
+
+    assert client.post(
+        "/api/auth/login",
+        json={"username": "prod_bootstrap_admin", "password": "bootstrap-password-for-tests"},
+    ).status_code == 200
+    assert client.post(
+        "/api/auth/login",
+        json={"username": "soc_admin", "password": "NetSentinelAdmin!2026"},
+    ).status_code == 403
+
+
+def test_production_settings_require_secrets_and_authentication() -> None:
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, APP_ENV="production")
+
+    settings = Settings(
+        _env_file=None,
+        APP_ENV="production",
+        REQUIRE_AUTH=True,
+        JWT_SECRET_KEY="a" * 32,
+        BOOTSTRAP_ADMIN_USERNAME="netsentinel-admin",
+        BOOTSTRAP_ADMIN_EMAIL="admin@example.com",
+        BOOTSTRAP_ADMIN_PASSWORD="a-long-unique-password",
+    )
+    assert settings.REQUIRE_AUTH is True
