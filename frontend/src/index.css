@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-[#050a14] text-slate-100 font-sans antialiased;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(6, 182, 212, 0.08), transparent),
+      linear-gradient(to right, rgba(30, 41, 59, 0.14) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(30, 41, 59, 0.14) 1px, transparent 1px);
+    background-size: 100% 100%, 48px 48px, 48px 48px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #060b16;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #1e293b;
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #334155;
+  }
+}
+
+.soc-card {
+  @apply bg-[#0b1324]/90 backdrop-blur-md border border-slate-800/80 rounded-xl shadow-lg shadow-black/30;
+}
+
+.soc-card-interactive {
+  @apply soc-card hover:border-slate-700/90 transition-colors duration-150;
+}
+
+.soc-input {
+  @apply bg-[#070d1a] border border-slate-700/80 rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-500/70 focus:ring-1 focus:ring-cyan-500/30 transition;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

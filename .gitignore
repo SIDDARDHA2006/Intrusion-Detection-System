@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+htmlcov/
+.coverage
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.local
+
+# Environment & Secrets
+.env
+.env.local
+.env.production
+
+# Large raw datasets (download via ml/data/download_dataset.py)
+ml/data/raw/*.csv
+ml/data/raw/*.zip
+ml/data/raw/.cache/
+ml/data/processed/*.parquet
+ml/data/processed/*.npz
+ml/data/processed/*.csv
+
+# Test DB & HuggingFace Cache
+*.db
+*.sqlite*
+.cache/
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,61 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: netsentinel-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-netsentinel_db}
+      POSTGRES_USER: ${POSTGRES_USER:-netsentinel}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-db-password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - netsentinel_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-netsentinel} -d ${POSTGRES_DB:-netsentinel_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: netsentinel-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_ENV: production
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-netsentinel_db}
+      POSTGRES_USER: ${POSTGRES_USER:-netsentinel}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-db-password}
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-netsentinel}:${POSTGRES_PASSWORD:-change-me-db-password}@postgres:5432/${POSTGRES_DB:-netsentinel_db}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in environment}
+      CORS_ORIGINS: http://localhost:3000,http://localhost:5173
+      MODEL_DIR: /app/ml/saved_models
+      EDA_DIR: /app/ml/evaluation/eda
+      SAMPLES_DIR: /app/ml/data/samples
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./ml/saved_models:/app/ml/saved_models
+      - ./ml/evaluation:/app/ml/evaluation
+      - ./ml/data/samples:/app/ml/data/samples
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: netsentinel-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  netsentinel_pgdata:

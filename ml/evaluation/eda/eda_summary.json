@@ -1,0 +1,123 @@
+{
+  "raw_rows": 2830743,
+  "cleaned_rows": 2522362,
+  "duplicate_rows_removed": 308381,
+  "missing_values_total": 1358,
+  "infinite_values_total": 4376,
+  "benign_count": 2096484,
+  "malicious_count": 425878,
+  "imbalance_ratio_max_to_min": 190589.45,
+  "raw_label_counts": {
+    "BENIGN": 2273097,
+    "DoS Hulk": 231073,
+    "PortScan": 158930,
+    "DDoS": 128027,
+    "DoS GoldenEye": 10293,
+    "FTP-Patator": 7938,
+    "SSH-Patator": 5897,
+    "DoS slowloris": 5796,
+    "DoS Slowhttptest": 5499,
+    "Bot": 1966,
+    "Web Attack \u00ef\u00bf\u00bd Brute Force": 1507,
+    "Web Attack \u00ef\u00bf\u00bd XSS": 652,
+    "Infiltration": 36,
+    "Web Attack \u00ef\u00bf\u00bd Sql Injection": 21,
+    "Heartbleed": 11
+  },
+  "normalized_label_counts": {
+    "BENIGN": 2096484,
+    "DoS": 193748,
+    "DDoS": 128016,
+    "PortScan": 90819,
+    "Brute Force": 9152,
+    "Web Attack": 2143,
+    "Bot": 1953,
+    "Infiltration": 36,
+    "Heartbleed": 11
+  },
+  "missing_by_column": {
+    "Flow Bytes/s": 1358
+  },
+  "infinite_by_column": {
+    "Flow Bytes/s": 1509,
+    "Flow Packets/s": 2867
+  },
+  "top_features_f_score": [
+    {
+      "feature": "Bwd Packet Length Std",
+      "f_score": 18186.71
+    },
+    {
+      "feature": "Bwd Packet Length Mean",
+      "f_score": 17864.22
+    },
+    {
+      "feature": "Avg Bwd Segment Size",
+      "f_score": 17864.22
+    },
+    {
+      "feature": "Bwd Packet Length Max",
+      "f_score": 17119.15
+    },
+    {
+      "feature": "Fwd IAT Std",
+      "f_score": 16728.43
+    },
+    {
+      "feature": "Packet Length Std",
+      "f_score": 14930.33
+    },
+    {
+      "feature": "Idle Mean",
+      "f_score": 14580.46
+    },
+    {
+      "feature": "Idle Min",
+      "f_score": 14538.77
+    },
+    {
+      "feature": "Idle Max",
+      "f_score": 13773.67
+    },
+    {
+      "feature": "Flow IAT Max",
+      "f_score": 13393.15
+    },
+    {
+      "feature": "Fwd IAT Max",
+      "f_score": 13295.18
+    },
+    {
+      "feature": "Max Packet Length",
+      "f_score": 13289.13
+    },
+    {
+      "feature": "Average Packet Size",
+      "f_score": 12012.45
+    },
+    {
+      "feature": "Packet Length Mean",
+      "f_score": 11839.75
+    },
+    {
+      "feature": "Packet Length Variance",
+      "f_score": 11341.11
+    }
+  ],
+  "split_counts": {
+    "train": 1765652,
+    "validation": 378355,
+    "test": 378355
+  },
+  "generated_plots": [
+    "benign_vs_malicious.png",
+    "attack_category_distribution.png",
+    "class_imbalance.png",
+    "missing_infinite_analysis.png",
+    "important_features.png",
+    "correlation_heatmap.png",
+    "feature_distributions.png",
+    "train_val_test_distribution.png"
+  ],
+  "is_demo_data": false
+}
