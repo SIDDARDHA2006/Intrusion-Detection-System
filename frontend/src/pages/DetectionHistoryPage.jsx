@@ -20,10 +20,10 @@ export function DetectionHistoryPage() {
   const [error, setError] = useState("");
   const [selectedId, setSelectedId] = useState(null);
 
-  const loadHistory = () => {
+  const loadHistory = (targetPage = page) => {
     setLoading(true);
     setError("");
-    const params = new URLSearchParams({ page: String(page), page_size: "25" });
+    const params = new URLSearchParams({ page: String(targetPage), page_size: "25" });
     if (search.trim()) params.set("search", search.trim());
     if (classification) params.set("classification", classification);
     if (riskLevel) params.set("risk_level", riskLevel);
@@ -42,7 +42,7 @@ export function DetectionHistoryPage() {
   };
 
   useEffect(() => {
-    loadHistory();
+    loadHistory(page);
   }, [page, classification, riskLevel]);
 
   const handleExport = async () => {
@@ -75,11 +75,11 @@ export function DetectionHistoryPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2.5">
-            <History className="w-6 h-6 text-cyan-400" />
+          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2.5">
+            <History className="w-6 h-6 text-blue-600" />
             Detection History (PostgreSQL Archive)
           </h1>
-          <p className="text-sm text-slate-400 mt-0.5">
+          <p className="text-sm text-slate-500 mt-0.5">
             Search, filter, paginate, and export persisted network intrusion detection records
           </p>
         </div>
@@ -87,7 +87,7 @@ export function DetectionHistoryPage() {
         <button
           onClick={handleExport}
           title={user ? "Export filtered detections as CSV" : "Sign in to export CSV"}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition"
+          className="btn-secondary"
         >
           <Download className="w-3.5 h-3.5" />
           Export CSV {!user && "(Sign In Required)"}
@@ -97,12 +97,17 @@ export function DetectionHistoryPage() {
       {/* Filters */}
       <div className="soc-card p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
         <div className="relative lg:col-span-2">
-          <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && loadHistory()}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                setPage(1);
+                loadHistory(1);
+              }
+            }}
             placeholder="Search category, risk, IP..."
             className="soc-input w-full pl-9"
           />
@@ -152,9 +157,9 @@ export function DetectionHistoryPage() {
           <button
             onClick={() => {
               setPage(1);
-              loadHistory();
+              loadHistory(1);
             }}
-            className="px-3.5 py-2 rounded-lg bg-cyan-500 text-slate-950 text-xs font-semibold shrink-0"
+            className="btn-primary px-3.5 shrink-0"
           >
             Go
           </button>
@@ -162,20 +167,20 @@ export function DetectionHistoryPage() {
       </div>
 
       {error && (
-        <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">{error}</div>
+        <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700">{error}</div>
       )}
 
       {/* History Table */}
       <div className="soc-card p-5">
         {loading ? (
-          <div className="py-12 text-center text-sm text-cyan-300">Querying PostgreSQL history...</div>
+          <div className="py-12 text-center text-sm text-blue-600 font-medium">Querying PostgreSQL history...</div>
         ) : items.length === 0 ? (
-          <div className="py-12 text-center text-sm text-slate-500">No detection records found.</div>
+          <div className="py-12 text-center text-sm text-slate-400">No detection records found.</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-800 text-slate-400 uppercase">
+                <tr className="border-b border-slate-200 text-slate-500 uppercase">
                   <th className="py-2.5 pr-3">ID</th>
                   <th className="py-2.5 pr-3">Timestamp</th>
                   <th className="py-2.5 pr-3">Classification</th>
@@ -186,28 +191,28 @@ export function DetectionHistoryPage() {
                   <th className="py-2.5">SHAP</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60">
+              <tbody className="divide-y divide-slate-100">
                 {items.map((item) => (
-                  <tr key={item.prediction_id} className="hover:bg-slate-800/30">
-                    <td className="py-2.5 pr-3 font-mono text-slate-300">#{item.prediction_id}</td>
-                    <td className="py-2.5 pr-3 font-mono text-slate-400">
+                  <tr key={item.prediction_id} className="hover:bg-slate-50 transition-colors">
+                    <td className="py-2.5 pr-3 font-mono text-slate-600">#{item.prediction_id}</td>
+                    <td className="py-2.5 pr-3 font-mono text-slate-500">
                       {new Date(item.timestamp).toLocaleString()}
                     </td>
                     <td className="py-2.5 pr-3">
                       <ClassificationBadge classification={item.traffic_classification} />
                     </td>
-                    <td className="py-2.5 pr-3 font-medium text-slate-200">{item.attack_category}</td>
-                    <td className="py-2.5 pr-3 font-mono text-cyan-300">
+                    <td className="py-2.5 pr-3 font-semibold text-slate-900">{item.attack_category}</td>
+                    <td className="py-2.5 pr-3 font-mono font-semibold text-blue-700 tabular-nums">
                       {(item.attack_probability * 100).toFixed(2)}%
                     </td>
                     <td className="py-2.5 pr-3">
                       <RiskBadge level={item.risk_level} />
                     </td>
-                    <td className="py-2.5 pr-3 font-mono text-slate-400">{item.destination_port ?? "N/A"}</td>
+                    <td className="py-2.5 pr-3 font-mono text-slate-500">{item.destination_port ?? "N/A"}</td>
                     <td className="py-2.5">
                       <button
                         onClick={() => setSelectedId(item.prediction_id)}
-                        className="text-violet-400 hover:underline font-medium"
+                        className="text-indigo-600 hover:underline font-semibold"
                       >
                         Explain
                       </button>
@@ -219,21 +224,21 @@ export function DetectionHistoryPage() {
           </div>
         )}
 
-        <div className="mt-4 flex items-center justify-between text-xs text-slate-400">
+        <div className="mt-4 flex items-center justify-between text-xs text-slate-500 pt-3 border-t border-slate-100">
           <span>Total records: {total.toLocaleString()}</span>
-          <div className="flex gap-2">
+          <div className="flex items-center gap-2">
             <button
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="px-3 py-1.5 rounded bg-slate-800 disabled:opacity-40"
+              className="btn-secondary py-1 px-3"
             >
               Previous
             </button>
-            <span className="px-2 py-1.5">Page {page}</span>
+            <span className="px-2 font-medium text-slate-700">Page {page}</span>
             <button
               disabled={page * 25 >= total}
               onClick={() => setPage((p) => p + 1)}
-              className="px-3 py-1.5 rounded bg-slate-800 disabled:opacity-40"
+              className="btn-secondary py-1 px-3"
             >
               Next
             </button>
@@ -244,10 +249,10 @@ export function DetectionHistoryPage() {
       {/* Recent Analysis Runs */}
       {batches.length > 0 && (
         <div className="soc-card p-5 overflow-x-auto">
-          <h3 className="text-sm font-semibold text-slate-200 mb-3">Recent Batch & Upload Sessions</h3>
+          <h3 className="text-sm font-bold text-slate-900 mb-3">Recent Batch & Upload Sessions</h3>
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-800 text-slate-400 uppercase">
+              <tr className="border-b border-slate-200 text-slate-500 uppercase">
                 <th className="py-2 pr-3">Session</th>
                 <th className="py-2 pr-3">Type</th>
                 <th className="py-2 pr-3">Source</th>
@@ -257,16 +262,16 @@ export function DetectionHistoryPage() {
                 <th className="py-2">Created At</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60">
+            <tbody className="divide-y divide-slate-100">
               {batches.map((b) => (
                 <tr key={b.id}>
-                  <td className="py-2 pr-3 font-mono text-slate-300">#{b.id}</td>
-                  <td className="py-2 pr-3 text-cyan-300">{b.analysis_type}</td>
-                  <td className="py-2 pr-3 text-slate-300">{b.source_filename || "N/A"}</td>
-                  <td className="py-2 pr-3 font-mono">{b.total_records}</td>
-                  <td className="py-2 pr-3 font-mono text-rose-400">{b.malicious_count}</td>
-                  <td className="py-2 pr-3 font-mono text-amber-400">{b.critical_count}</td>
-                  <td className="py-2 font-mono text-slate-400">{new Date(b.created_at).toLocaleString()}</td>
+                  <td className="py-2 pr-3 font-mono text-slate-600">#{b.id}</td>
+                  <td className="py-2 pr-3 font-medium text-blue-700">{b.analysis_type}</td>
+                  <td className="py-2 pr-3 text-slate-800">{b.source_filename || "N/A"}</td>
+                  <td className="py-2 pr-3 font-mono text-slate-700">{b.total_records}</td>
+                  <td className="py-2 pr-3 font-mono font-semibold text-rose-600">{b.malicious_count}</td>
+                  <td className="py-2 pr-3 font-mono font-semibold text-amber-600">{b.critical_count}</td>
+                  <td className="py-2 font-mono text-slate-500">{new Date(b.created_at).toLocaleString()}</td>
                 </tr>
               ))}
             </tbody>

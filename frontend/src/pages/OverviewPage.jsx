@@ -29,13 +29,13 @@ import { StatCard } from "../components/StatCard";
 import { RiskBadge } from "../components/RiskBadge";
 import { ShapDrawer } from "../components/ShapDrawer";
 
-const PIE_COLORS = ["#06b6d4", "#f43f5e", "#8b5cf6", "#f59e0b", "#10b981", "#3b82f6", "#ec4899"];
+const PIE_COLORS = ["#2563eb", "#e11d48", "#4f46e5", "#d97706", "#059669", "#0891b2", "#db2777"];
 const SEVERITY_COLORS = {
   BENIGN: "#10b981",
-  "LOW RISK": "#06b6d4",
+  "LOW RISK": "#0ea5e9",
   "MEDIUM RISK": "#f59e0b",
   "HIGH RISK": "#f97316",
-  CRITICAL: "#f43f5e",
+  CRITICAL: "#e11d48",
 };
 
 export function OverviewPage() {
@@ -59,15 +59,15 @@ export function OverviewPage() {
   }, []);
 
   if (loading && !stats) {
-    return <div className="py-20 text-center text-sm text-cyan-300">Loading SOC telemetry...</div>;
+    return <div className="py-20 text-center text-sm text-blue-600 font-medium">Loading SOC telemetry...</div>;
   }
 
   if (error && !stats) {
     return (
-      <div className="soc-card p-6 text-rose-300 border-rose-500/30">
-        <p className="font-semibold">Failed to load Overview Dashboard</p>
-        <p className="text-sm mt-1 text-slate-400">{error}</p>
-        <button onClick={loadStats} className="mt-4 px-4 py-2 rounded-lg bg-slate-800 text-xs text-white">
+      <div className="soc-card p-6 border-rose-200 bg-rose-50/40">
+        <p className="font-semibold text-rose-800">Failed to load Overview Dashboard</p>
+        <p className="text-sm mt-1 text-rose-600">{error}</p>
+        <button onClick={loadStats} className="btn-secondary mt-4">
           Retry
         </button>
       </div>
@@ -81,26 +81,23 @@ export function OverviewPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-50">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             Security Operations Overview
           </h1>
-          <p className="text-sm text-slate-400 mt-0.5">
+          <p className="text-sm text-slate-500 mt-0.5">
             Real-time telemetry backed by PostgreSQL detections & TensorFlow ANN (
-            <span className="font-mono text-cyan-300">{stats?.active_model_version || "unloaded"}</span>)
+            <span className="font-mono font-semibold text-blue-600">
+              {stats?.active_model_version || "unloaded"}
+            </span>
+            )
           </p>
         </div>
         <div className="flex items-center gap-2.5">
-          <Link
-            to="/analysis"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs transition shadow-sm shadow-cyan-500/20"
-          >
+          <Link to="/analysis" className="btn-primary">
             Inspect Traffic
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
-          <button
-            onClick={loadStats}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition"
-          >
+          <button onClick={loadStats} className="btn-secondary">
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
             Refresh
           </button>
@@ -147,25 +144,19 @@ export function OverviewPage() {
       </div>
 
       {emptyDb && (
-        <div className="soc-card p-6 border-cyan-500/30 bg-cyan-500/5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="soc-card p-6 border-blue-200 bg-blue-50/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-base font-semibold text-cyan-200">No Traffic Analysed Yet</h2>
-            <p className="text-sm text-slate-400 mt-1">
+            <h2 className="text-base font-bold text-slate-900">No Traffic Analysed Yet</h2>
+            <p className="text-sm text-slate-600 mt-1">
               All overview metrics reflect actual persisted predictions. Upload a CICIDS2017 CSV in Traffic Analysis or
               start simulated test-split replay in Live Monitoring to populate real ANN detections.
             </p>
           </div>
           <div className="flex gap-2 shrink-0">
-            <Link
-              to="/monitoring"
-              className="px-4 py-2 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 border border-violet-500/30 text-xs font-medium"
-            >
+            <Link to="/monitoring" className="btn-secondary">
               Open Live Monitoring
             </Link>
-            <Link
-              to="/analysis"
-              className="px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 text-xs font-semibold"
-            >
+            <Link to="/analysis" className="btn-primary">
               Upload CSV
             </Link>
           </div>
@@ -176,32 +167,32 @@ export function OverviewPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div className="soc-card p-5 lg:col-span-2">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-semibold text-slate-100">Traffic Analysis Timeline</h3>
-            <span className="text-[11px] text-slate-400">Recent analysis sessions</span>
+            <h3 className="text-sm font-bold text-slate-900">Traffic Analysis Timeline</h3>
+            <span className="text-xs text-slate-400">Recent analysis sessions</span>
           </div>
           {stats?.traffic_timeline?.length > 0 ? (
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={stats.traffic_timeline}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                  <XAxis dataKey="label" tick={{ fill: "#94a3b8", fontSize: 11 }} />
-                  <YAxis tick={{ fill: "#94a3b8", fontSize: 11 }} />
-                  <Tooltip contentStyle={{ backgroundColor: "#0f172a", borderColor: "#334155", fontSize: 12 }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <XAxis dataKey="label" tick={{ fill: "#64748b", fontSize: 11 }} />
+                  <YAxis tick={{ fill: "#64748b", fontSize: 11 }} />
+                  <Tooltip contentStyle={{ backgroundColor: "#ffffff", borderColor: "#cbd5e1", fontSize: 12 }} />
                   <Legend wrapperStyle={{ fontSize: "12px" }} />
-                  <Area type="monotone" dataKey="benign" stackId="1" stroke="#10b981" fill="#10b981" fillOpacity={0.25} name="Benign" />
-                  <Area type="monotone" dataKey="malicious" stackId="1" stroke="#f43f5e" fill="#f43f5e" fillOpacity={0.35} name="Malicious" />
+                  <Area type="monotone" dataKey="benign" stackId="1" stroke="#059669" fill="#10b981" fillOpacity={0.2} name="Benign" />
+                  <Area type="monotone" dataKey="malicious" stackId="1" stroke="#e11d48" fill="#f43f5e" fillOpacity={0.25} name="Malicious" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
           ) : (
-            <div className="h-64 flex items-center justify-center text-sm text-slate-500">
+            <div className="h-64 flex items-center justify-center text-sm text-slate-400">
               No batch timelines recorded yet.
             </div>
           )}
         </div>
 
         <div className="soc-card p-5">
-          <h3 className="text-sm font-semibold text-slate-100 mb-3">Attack Category Distribution</h3>
+          <h3 className="text-sm font-bold text-slate-900 mb-3">Attack Category Distribution</h3>
           {stats?.attack_distribution?.length > 0 ? (
             <div className="space-y-3">
               <div className="h-44">
@@ -213,7 +204,7 @@ export function OverviewPage() {
                       nameKey="category"
                       cx="50%"
                       cy="50%"
-                      innerRadius={42}
+                      innerRadius={44}
                       outerRadius={72}
                       paddingAngle={2}
                     >
@@ -221,27 +212,27 @@ export function OverviewPage() {
                         <Cell key={entry.category} fill={PIE_COLORS[idx % PIE_COLORS.length]} />
                       ))}
                     </Pie>
-                    <Tooltip contentStyle={{ backgroundColor: "#0f172a", borderColor: "#334155", fontSize: 12 }} />
+                    <Tooltip contentStyle={{ backgroundColor: "#ffffff", borderColor: "#cbd5e1", fontSize: 12 }} />
                   </PieChart>
                 </ResponsiveContainer>
               </div>
               <div className="space-y-1.5 max-h-28 overflow-y-auto pr-1">
                 {stats.attack_distribution.map((entry, idx) => (
                   <div key={entry.category} className="flex items-center justify-between text-xs">
-                    <span className="flex items-center gap-2 text-slate-300 truncate">
+                    <span className="flex items-center gap-2 text-slate-700 font-medium truncate">
                       <span
-                        className="w-2.5 h-2.5 rounded-xs shrink-0"
+                        className="w-2.5 h-2.5 rounded-sm shrink-0"
                         style={{ backgroundColor: PIE_COLORS[idx % PIE_COLORS.length] }}
                       />
                       {entry.category}
                     </span>
-                    <span className="font-mono text-slate-400 tabular-nums">{entry.count}</span>
+                    <span className="font-mono text-slate-500 tabular-nums">{entry.count}</span>
                   </div>
                 ))}
               </div>
             </div>
           ) : (
-            <div className="h-64 flex items-center justify-center text-sm text-slate-500">
+            <div className="h-64 flex items-center justify-center text-sm text-slate-400">
               No predictions recorded yet.
             </div>
           )}
@@ -251,17 +242,17 @@ export function OverviewPage() {
       {/* Severity Bar & Recent Alerts */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div className="soc-card p-5">
-          <h3 className="text-sm font-semibold text-slate-100 mb-4">Threat Severity Distribution</h3>
+          <h3 className="text-sm font-bold text-slate-900 mb-4">Threat Severity Distribution</h3>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={stats?.severity_distribution || []}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                <XAxis dataKey="level" tick={{ fill: "#94a3b8", fontSize: 10 }} />
-                <YAxis tick={{ fill: "#94a3b8", fontSize: 11 }} />
-                <Tooltip contentStyle={{ backgroundColor: "#0f172a", borderColor: "#334155", fontSize: 12 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <XAxis dataKey="level" tick={{ fill: "#64748b", fontSize: 10 }} />
+                <YAxis tick={{ fill: "#64748b", fontSize: 11 }} />
+                <Tooltip contentStyle={{ backgroundColor: "#ffffff", borderColor: "#cbd5e1", fontSize: 12 }} />
                 <Bar dataKey="count" radius={[4, 4, 0, 0]} name="Detections">
                   {(stats?.severity_distribution || []).map((entry) => (
-                    <Cell key={entry.level} fill={SEVERITY_COLORS[entry.level] || "#38bdf8"} />
+                    <Cell key={entry.level} fill={SEVERITY_COLORS[entry.level] || "#2563eb"} />
                   ))}
                 </Bar>
               </BarChart>
@@ -271,8 +262,8 @@ export function OverviewPage() {
 
         <div className="soc-card p-5 lg:col-span-2">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-semibold text-slate-100">Recent Security Alerts</h3>
-            <Link to="/threats" className="text-xs text-cyan-400 hover:underline font-medium">
+            <h3 className="text-sm font-bold text-slate-900">Recent Security Alerts</h3>
+            <Link to="/threats" className="text-xs text-blue-600 hover:underline font-semibold">
               View All Threats →
             </Link>
           </div>
@@ -281,7 +272,7 @@ export function OverviewPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-800 text-slate-400 uppercase">
+                  <tr className="border-b border-slate-200 text-slate-500 uppercase">
                     <th className="py-2 pr-3">ID</th>
                     <th className="py-2 pr-3">Category</th>
                     <th className="py-2 pr-3">Dst Port</th>
@@ -290,13 +281,13 @@ export function OverviewPage() {
                     <th className="py-2">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/60">
+                <tbody className="divide-y divide-slate-100">
                   {stats.recent_alerts.map((a) => (
-                    <tr key={a.prediction_id} className="hover:bg-slate-800/30 transition-colors">
-                      <td className="py-2.5 pr-3 font-mono text-slate-300">#{a.prediction_id}</td>
-                      <td className="py-2.5 pr-3 font-semibold text-rose-300">{a.attack_category}</td>
-                      <td className="py-2.5 pr-3 font-mono text-slate-400">{a.destination_port ?? "N/A"}</td>
-                      <td className="py-2.5 pr-3 font-mono text-cyan-300 tabular-nums">
+                    <tr key={a.prediction_id} className="hover:bg-slate-50 transition-colors">
+                      <td className="py-2.5 pr-3 font-mono text-slate-600">#{a.prediction_id}</td>
+                      <td className="py-2.5 pr-3 font-semibold text-rose-700">{a.attack_category}</td>
+                      <td className="py-2.5 pr-3 font-mono text-slate-500">{a.destination_port ?? "N/A"}</td>
+                      <td className="py-2.5 pr-3 font-mono font-semibold text-blue-700 tabular-nums">
                         {(a.prediction_confidence * 100).toFixed(1)}%
                       </td>
                       <td className="py-2.5 pr-3">
@@ -305,7 +296,7 @@ export function OverviewPage() {
                       <td className="py-2.5">
                         <button
                           onClick={() => setSelectedId(a.prediction_id)}
-                          className="text-violet-400 hover:text-violet-300 hover:underline font-medium"
+                          className="text-indigo-600 hover:text-indigo-800 hover:underline font-semibold"
                         >
                           Explain SHAP
                         </button>
@@ -316,7 +307,7 @@ export function OverviewPage() {
               </table>
             </div>
           ) : (
-            <div className="py-12 text-center text-sm text-slate-500">
+            <div className="py-12 text-center text-sm text-slate-400">
               No malicious security alerts detected yet.
             </div>
           )}

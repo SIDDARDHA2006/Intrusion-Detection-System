@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Activity, Pause, Play, Radio, RefreshCw, Info } from "lucide-react";
+import { Activity, Info, Pause, Play, Radio, RefreshCw } from "lucide-react";
 import { api, extractApiError } from "../api/client";
 import { ClassificationBadge, RiskBadge } from "../components/RiskBadge";
 import { ShapDrawer } from "../components/ShapDrawer";
@@ -7,10 +7,11 @@ import { ShapDrawer } from "../components/ShapDrawer";
 export function LiveMonitoringPage() {
   const [records, setRecords] = useState([]);
   const [streaming, setStreaming] = useState(false);
-  const [offset, setOffset] = useState(0);
   const [sampleInfo, setSampleInfo] = useState(null);
   const [error, setError] = useState("");
   const [selectedId, setSelectedId] = useState(null);
+
+  const offsetRef = useRef(0);
   const timerRef = useRef(null);
 
   const loadRecentFromDb = () => {
@@ -27,7 +28,9 @@ export function LiveMonitoringPage() {
     };
   }, []);
 
-  const stepSimulatedReplay = async (currentOffset) => {
+  const stepSimulatedReplay = async () => {
+    const currentOffset = offsetRef.current;
+    offsetRef.current = currentOffset + 5;
     try {
       const sampleRes = await api.get(`/monitoring/sample?limit=5&offset=${currentOffset}`);
       setSampleInfo(sampleRes.data);
@@ -42,7 +45,6 @@ export function LiveMonitoringPage() {
       };
       const predRes = await api.post("/predict/batch", batchPayload);
       setRecords((prev) => [...predRes.data.predictions, ...prev].slice(0, 50));
-      setOffset((o) => o + 5);
     } catch (err) {
       setError(extractApiError(err, "Simulated monitoring step failed"));
       setStreaming(false);
@@ -51,12 +53,9 @@ export function LiveMonitoringPage() {
 
   useEffect(() => {
     if (streaming) {
-      stepSimulatedReplay(offset);
+      stepSimulatedReplay();
       timerRef.current = setInterval(() => {
-        setOffset((prev) => {
-          stepSimulatedReplay(prev + 5);
-          return prev + 5;
-        });
+        stepSimulatedReplay();
       }, 3500);
     } else if (timerRef.current) {
       clearInterval(timerRef.current);
@@ -73,12 +72,12 @@ export function LiveMonitoringPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-bold text-slate-100">Traffic Monitoring</h1>
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-violet-500/15 text-violet-300 border border-violet-500/30">
+            <h1 className="text-2xl font-bold text-slate-900">Traffic Monitoring</h1>
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
               Simulated Dataset Replay
             </span>
           </div>
-          <p className="text-sm text-slate-400 mt-0.5">
+          <p className="text-sm text-slate-500 mt-0.5">
             Streams real held-out CICIDS2017 test flows through the TensorFlow ANN and persists detections to PostgreSQL
           </p>
         </div>
@@ -86,73 +85,68 @@ export function LiveMonitoringPage() {
         <div className="flex items-center gap-2.5">
           <button
             onClick={() => setStreaming((s) => !s)}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition ${
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition shadow-sm ${
               streaming
-                ? "bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500/30"
-                : "bg-cyan-500 text-slate-950 hover:bg-cyan-400"
+                ? "bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100"
+                : "bg-blue-600 text-white hover:bg-blue-700"
             }`}
           >
             {streaming ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
             {streaming ? "Pause Simulated Stream" : "Start Simulated Stream"}
           </button>
-          <button
-            onClick={loadRecentFromDb}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs border border-slate-700"
-          >
+          <button onClick={loadRecentFromDb} className="btn-secondary">
             <RefreshCw className="w-3.5 h-3.5" />
             Refresh
           </button>
         </div>
       </div>
 
-      <div className="p-3.5 rounded-lg bg-slate-900/90 border border-slate-800 flex items-start gap-2.5 text-xs text-slate-300">
-        <Info className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
+      <div className="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 flex items-start gap-2.5 text-xs text-slate-700">
+        <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
         <span>
           <strong>Honesty Notice:</strong> No live network NIC packet sniffer is attached in this environment. Clicking{" "}
           <em>Start Simulated Stream</em> replays authentic records from{" "}
-          <code className="text-cyan-300">{sampleInfo?.source_file || "cicids2017_test_sample.csv"}</code> and evaluates
-          them through the real ANN inference endpoint.
+          <code className="text-blue-700 font-semibold">{sampleInfo?.source_file || "cicids2017_test_sample.csv"}</code>{" "}
+          and evaluates them through the real ANN inference endpoint.
         </span>
       </div>
 
       {error && (
-        <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">{error}</div>
+        <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700">{error}</div>
       )}
 
-      {/* Status bar */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="soc-card p-4 flex items-center justify-between">
           <div>
-            <p className="text-xs text-slate-400">Monitoring Status</p>
-            <p className="text-base font-semibold mt-1 flex items-center gap-2">
-              <Radio className={`w-4 h-4 ${streaming ? "text-emerald-400 animate-pulse" : "text-slate-500"}`} />
+            <p className="text-xs font-medium text-slate-500">Monitoring Status</p>
+            <p className="text-base font-bold text-slate-900 mt-1 flex items-center gap-2">
+              <Radio className={`w-4 h-4 ${streaming ? "text-emerald-600 animate-pulse" : "text-slate-400"}`} />
               {streaming ? "Streaming Test Flows" : "Idle (Persisted View)"}
             </p>
           </div>
-          <Activity className="w-5 h-5 text-cyan-400" />
+          <Activity className="w-5 h-5 text-blue-600" />
         </div>
         <div className="soc-card p-4">
-          <p className="text-xs text-slate-400">Recent Feed Buffer</p>
-          <p className="text-xl font-bold font-mono text-slate-100 mt-1">{records.length} flows</p>
+          <p className="text-xs font-medium text-slate-500">Recent Feed Buffer</p>
+          <p className="text-xl font-bold font-mono text-slate-900 mt-1">{records.length} flows</p>
         </div>
         <div className="soc-card p-4">
-          <p className="text-xs text-slate-400">Threats in Buffer</p>
-          <p className="text-xl font-bold font-mono text-rose-400 mt-1">{threatsOnly.length} alerts</p>
+          <p className="text-xs font-medium text-slate-500">Threats in Buffer</p>
+          <p className="text-xl font-bold font-mono text-rose-600 mt-1">{threatsOnly.length} alerts</p>
         </div>
       </div>
 
-      {/* Live Feed Table */}
       <div className="soc-card p-5">
-        <h3 className="text-sm font-semibold text-slate-200 mb-4">Recent Traffic Classifications</h3>
+        <h3 className="text-sm font-bold text-slate-900 mb-4">Recent Traffic Classifications</h3>
         {records.length === 0 ? (
-          <div className="py-12 text-center text-sm text-slate-500">
+          <div className="py-12 text-center text-sm text-slate-400">
             No traffic records in feed yet. Start simulated replay or upload a CSV in Traffic Analysis.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-800 text-slate-400 uppercase">
+                <tr className="border-b border-slate-200 text-slate-500 uppercase">
                   <th className="py-2.5 pr-3">ID</th>
                   <th className="py-2.5 pr-3">Timestamp</th>
                   <th className="py-2.5 pr-3">Classification</th>
@@ -163,19 +157,19 @@ export function LiveMonitoringPage() {
                   <th className="py-2.5">Explain</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60">
+              <tbody className="divide-y divide-slate-100">
                 {records.map((r) => (
-                  <tr key={r.prediction_id} className="hover:bg-slate-800/30">
-                    <td className="py-2.5 pr-3 font-mono text-slate-300">#{r.prediction_id}</td>
-                    <td className="py-2.5 pr-3 text-slate-400 font-mono">
+                  <tr key={r.prediction_id} className="hover:bg-slate-50 transition-colors">
+                    <td className="py-2.5 pr-3 font-mono text-slate-600">#{r.prediction_id}</td>
+                    <td className="py-2.5 pr-3 text-slate-500 font-mono">
                       {new Date(r.timestamp).toLocaleTimeString()}
                     </td>
                     <td className="py-2.5 pr-3">
                       <ClassificationBadge classification={r.traffic_classification} />
                     </td>
-                    <td className="py-2.5 pr-3 font-medium text-slate-200">{r.attack_category}</td>
-                    <td className="py-2.5 pr-3 font-mono text-slate-400">{r.destination_port ?? "N/A"}</td>
-                    <td className="py-2.5 pr-3 font-mono text-cyan-300">
+                    <td className="py-2.5 pr-3 font-semibold text-slate-900">{r.attack_category}</td>
+                    <td className="py-2.5 pr-3 font-mono text-slate-500">{r.destination_port ?? "N/A"}</td>
+                    <td className="py-2.5 pr-3 font-mono font-semibold text-blue-700 tabular-nums">
                       {(r.attack_probability * 100).toFixed(2)}%
                     </td>
                     <td className="py-2.5 pr-3">
@@ -184,7 +178,7 @@ export function LiveMonitoringPage() {
                     <td className="py-2.5">
                       <button
                         onClick={() => setSelectedId(r.prediction_id)}
-                        className="text-violet-400 hover:underline font-medium"
+                        className="text-indigo-600 hover:underline font-semibold"
                       >
                         SHAP
                       </button>

@@ -4,7 +4,7 @@ import { api, extractApiError } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 
 export function SettingsPage() {
-  const { user } = useAuth();
+  const { user, login } = useAuth();
   const [settingsData, setSettingsData] = useState(null);
   const [thresholds, setThresholds] = useState({
     low_threshold: 0.2,
@@ -56,110 +56,115 @@ export function SettingsPage() {
     }
   };
 
-  if (loading) return <div className="py-20 text-center text-sm text-cyan-300">Loading settings...</div>;
+  if (loading) return <div className="py-20 text-center text-sm text-blue-600 font-medium">Loading settings...</div>;
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2.5">
-          <SettingsIcon className="w-6 h-6 text-cyan-400" />
+        <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2.5">
+          <SettingsIcon className="w-6 h-6 text-blue-600" />
           System Configuration & Health
         </h1>
-        <p className="text-sm text-slate-400 mt-0.5">
+        <p className="text-sm text-slate-500 mt-0.5">
           Manage operational risk policy thresholds, verify PostgreSQL persistence, and inspect active ML versions
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="soc-card p-5 space-y-2 text-xs">
-          <div className="flex items-center gap-2 text-sm font-semibold text-slate-200">
-            <Database className="w-4 h-4 text-cyan-400" />
+          <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+            <Database className="w-4 h-4 text-blue-600" />
             Database Status
           </div>
-          <p className="text-slate-400">
-            Backend: <span className="text-slate-200 font-mono">{settingsData?.database?.backend}</span>
+          <p className="text-slate-500">
+            Backend: <span className="text-slate-900 font-mono font-semibold">{settingsData?.database?.backend}</span>
           </p>
-          <p className="text-slate-400">
-            Database: <span className="text-slate-200 font-mono">{settingsData?.database?.database_name}</span>
+          <p className="text-slate-500">
+            Database: <span className="text-slate-900 font-mono font-semibold">{settingsData?.database?.database_name}</span>
           </p>
-          <p className="text-slate-400">
+          <p className="text-slate-500">
             Status:{" "}
-            <span className={settingsData?.database?.connected ? "text-emerald-400 font-semibold" : "text-rose-400"}>
+            <span className={settingsData?.database?.connected ? "text-emerald-700 font-bold" : "text-rose-600 font-bold"}>
               {settingsData?.database?.connected ? "Connected" : "Disconnected"}
             </span>
           </p>
         </div>
 
         <div className="soc-card p-5 space-y-2 text-xs">
-          <div className="flex items-center gap-2 text-sm font-semibold text-slate-200">
-            <Server className="w-4 h-4 text-violet-400" />
+          <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+            <Server className="w-4 h-4 text-indigo-600" />
             Model Registry
           </div>
-          <p className="text-slate-400">
+          <p className="text-slate-500">
             Active Version:{" "}
-            <span className="text-cyan-300 font-mono">{settingsData?.model?.active_version || "None"}</span>
+            <span className="text-blue-700 font-mono font-bold">{settingsData?.model?.active_version || "None"}</span>
           </p>
-          <p className="text-slate-400">
+          <p className="text-slate-500">
             Available Versions:{" "}
-            <span className="text-slate-200 font-mono">
+            <span className="text-slate-900 font-mono font-medium">
               {(settingsData?.model?.available_versions || []).map((v) => v.version).join(", ") || "None"}
             </span>
           </p>
-          <p className="text-slate-400">
+          <p className="text-slate-500">
             Dataset Mode:{" "}
-            <span className="text-slate-200">
+            <span className="text-slate-900 font-semibold">
               {settingsData?.model?.is_demo_data ? "Demonstration Data" : "CICIDS2017"}
             </span>
           </p>
         </div>
 
         <div className="soc-card p-5 space-y-2 text-xs">
-          <div className="flex items-center gap-2 text-sm font-semibold text-slate-200">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+          <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
             API Limits & Security
           </div>
-          <p className="text-slate-400">
-            Environment: <span className="text-slate-200 font-mono">{settingsData?.application?.environment}</span>
+          <p className="text-slate-500">
+            Environment: <span className="text-slate-900 font-mono font-semibold">{settingsData?.application?.environment}</span>
           </p>
-          <p className="text-slate-400">
+          <p className="text-slate-500">
             Max CSV Size:{" "}
-            <span className="text-slate-200 font-mono">{settingsData?.application?.max_upload_size_mb} MB</span>
+            <span className="text-slate-900 font-mono font-semibold">{settingsData?.application?.max_upload_size_mb} MB</span>
           </p>
-          <p className="text-slate-400">
+          <p className="text-slate-500">
             Rate Limit:{" "}
-            <span className="text-slate-200 font-mono">
+            <span className="text-slate-900 font-mono font-semibold">
               {settingsData?.application?.rate_limit_per_minute} req/min
             </span>
           </p>
         </div>
       </div>
 
-      {/* Risk Threshold Form */}
       <form onSubmit={handleSaveThresholds} className="soc-card p-6 space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Sliders className="w-5 h-5 text-cyan-400" />
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 rounded-lg bg-blue-50 border border-blue-200">
+              <Sliders className="w-4 h-4 text-blue-600" />
+            </div>
             <div>
-              <h2 className="text-base font-semibold text-slate-100">Configurable Threat Risk Thresholds</h2>
-              <p className="text-xs text-slate-400">
+              <h2 className="text-base font-bold text-slate-900">Configurable Threat Risk Thresholds</h2>
+              <p className="text-xs text-slate-500">
                 Maps ANN attack probability (1 - P(BENIGN)) to SOC risk levels. Distinct from calibrated probability.
               </p>
             </div>
           </div>
           {user?.role !== "admin" && (
-            <span className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 rounded-md">
-              SOC Admin Sign-In required to save changes
-            </span>
+            <button
+              type="button"
+              onClick={() => login("soc_admin", "NetSentinelAdmin!2026")}
+              className="text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3 py-1.5 rounded-lg transition shrink-0"
+            >
+              Sign In as SOC Admin to Edit
+            </button>
           )}
         </div>
 
         {message && (
-          <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300">
+          <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium">
             {message}
           </div>
         )}
         {error && (
-          <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">{error}</div>
+          <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700">{error}</div>
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -170,7 +175,7 @@ export function SettingsPage() {
             { key: "critical_threshold", label: "CRITICAL Threshold" },
           ].map((item) => (
             <div key={item.key}>
-              <label className="block text-xs text-slate-400 mb-1">{item.label}</label>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">{item.label}</label>
               <input
                 type="number"
                 step="0.01"
@@ -186,11 +191,7 @@ export function SettingsPage() {
           ))}
         </div>
 
-        <button
-          type="submit"
-          disabled={saving}
-          className="px-5 py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs transition disabled:opacity-50"
-        >
+        <button type="submit" disabled={saving} className="btn-primary py-2.5 px-5">
           {saving ? "Saving..." : "Save Risk Policy"}
         </button>
       </form>

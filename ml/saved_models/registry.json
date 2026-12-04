@@ -11,10 +11,10 @@
     },
     {
       "version": "v1.1.0",
-      "created_at": "2026-12-04T20:21:14.537372+00:00",
-      "accuracy": 0.98923,
-      "f1_macro": 0.7476,
-      "f1_weighted": 0.991719,
+      "created_at": "2026-12-04T20:35:32.454898+00:00",
+      "accuracy": 0.990128,
+      "f1_macro": 0.758499,
+      "f1_weighted": 0.99199,
       "is_demo_data": false
     }
   ]

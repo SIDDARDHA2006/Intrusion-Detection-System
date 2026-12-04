@@ -45,37 +45,37 @@ export function AuthModal({ onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4">
-      <div className="soc-card w-full max-w-md p-6 relative">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+      <div className="soc-card w-full max-w-md p-6 relative shadow-2xl">
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-slate-400 hover:text-white"
+          className="absolute top-4 right-4 text-slate-400 hover:text-slate-800"
           aria-label="Close sign in"
         >
           <X className="w-5 h-5" />
         </button>
 
-        <div className="flex items-center gap-2.5 mb-5">
-          <div className="p-2 rounded-lg bg-cyan-500/15 border border-cyan-500/30">
-            <Shield className="w-5 h-5 text-cyan-400" />
+        <div className="flex items-center gap-3 mb-5">
+          <div className="p-2.5 rounded-lg bg-blue-50 border border-blue-200">
+            <Shield className="w-5 h-5 text-blue-600" />
           </div>
           <div>
-            <h2 className="text-lg font-semibold text-slate-100">
-              {mode === "login" ? "SOC Analyst Authentication" : "Register Analyst Account"}
+            <h2 className="text-lg font-bold text-slate-900">
+              {mode === "login" ? "SOC Analyst Sign In" : "Register Analyst Account"}
             </h2>
-            <p className="text-xs text-slate-400">JWT-secured access for exports & admin policy</p>
+            <p className="text-xs text-slate-500">JWT-secured access for exports & admin policy</p>
           </div>
         </div>
 
         {error && (
-          <div className="mb-4 p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">
+          <div className="mb-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-3.5">
           <div>
-            <label className="block text-xs text-slate-400 mb-1">Username</label>
+            <label className="block text-xs font-medium text-slate-700 mb-1">Username</label>
             <input
               type="text"
               required
@@ -88,7 +88,7 @@ export function AuthModal({ onClose }) {
           {mode === "register" && (
             <>
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Full Name</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">Full Name</label>
                 <input
                   type="text"
                   required
@@ -99,7 +99,7 @@ export function AuthModal({ onClose }) {
                 />
               </div>
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Email</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">Email</label>
                 <input
                   type="email"
                   required
@@ -112,7 +112,7 @@ export function AuthModal({ onClose }) {
             </>
           )}
           <div>
-            <label className="block text-xs text-slate-400 mb-1">Password</label>
+            <label className="block text-xs font-medium text-slate-700 mb-1">Password</label>
             <input
               type="password"
               required
@@ -123,24 +123,22 @@ export function AuthModal({ onClose }) {
             />
           </div>
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm transition disabled:opacity-50"
-          >
+          <button type="submit" disabled={submitting} className="btn-primary w-full py-2.5 text-sm">
             {submitting ? "Authenticating..." : mode === "login" ? "Sign In" : "Create Account"}
           </button>
         </form>
 
         {mode === "login" && (
-          <div className="mt-4 pt-4 border-t border-slate-800 space-y-2">
-            <p className="text-[11px] uppercase tracking-wider text-slate-500">Demo Environment Accounts</p>
+          <div className="mt-4 pt-4 border-t border-slate-200 space-y-2">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              Demo Environment Accounts
+            </p>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 disabled={submitting}
                 onClick={() => quickLogin("soc_admin", "NetSentinelAdmin!2026")}
-                className="px-3 py-2 rounded-lg text-xs bg-violet-500/15 hover:bg-violet-500/25 text-violet-300 border border-violet-500/30 transition"
+                className="px-3 py-2 rounded-lg text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition"
               >
                 SOC Admin
               </button>
@@ -148,7 +146,7 @@ export function AuthModal({ onClose }) {
                 type="button"
                 disabled={submitting}
                 onClick={() => quickLogin("soc_analyst", "NetSentinelAnalyst!2026")}
-                className="px-3 py-2 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition"
+                className="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition"
               >
                 SOC Analyst
               </button>
@@ -156,13 +154,13 @@ export function AuthModal({ onClose }) {
           </div>
         )}
 
-        <div className="mt-4 text-center text-xs text-slate-400">
+        <div className="mt-4 text-center text-xs text-slate-500">
           {mode === "login" ? (
-            <button onClick={() => setMode("register")} className="text-cyan-400 hover:underline">
+            <button onClick={() => setMode("register")} className="text-blue-600 font-medium hover:underline">
               Need an analyst account? Register
             </button>
           ) : (
-            <button onClick={() => setMode("login")} className="text-cyan-400 hover:underline">
+            <button onClick={() => setMode("login")} className="text-blue-600 font-medium hover:underline">
               Already have an account? Sign In
             </button>
           )}

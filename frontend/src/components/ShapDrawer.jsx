@@ -40,23 +40,25 @@ export function ShapDrawer({ detectionId, initialData, onClose }) {
   }));
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs">
-      <div className="w-full max-w-2xl bg-[#0b1120] border-l border-slate-800 h-full overflow-y-auto p-6 shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+    <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/45 backdrop-blur-sm">
+      <div className="w-full max-w-2xl bg-white border-l border-slate-200 h-full overflow-y-auto p-6 shadow-2xl">
+        <div className="flex items-center justify-between border-b border-slate-200 pb-4">
           <div className="flex items-center gap-2.5">
-            <BrainCircuit className="w-5 h-5 text-violet-400" />
+            <div className="p-2 rounded-lg bg-indigo-50 border border-indigo-200">
+              <BrainCircuit className="w-5 h-5 text-indigo-600" />
+            </div>
             <div>
-              <h2 className="text-lg font-semibold text-slate-100">
+              <h2 className="text-lg font-bold text-slate-900">
                 Detection #{detectionId} — SHAP Explainability
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500">
                 Feature attribution analysis for Artificial Neural Network decision
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-100"
             aria-label="Close drawer"
           >
             <X className="w-5 h-5" />
@@ -64,12 +66,12 @@ export function ShapDrawer({ detectionId, initialData, onClose }) {
         </div>
 
         {loading && (
-          <div className="py-12 text-center text-sm text-cyan-300">
+          <div className="py-12 text-center text-sm text-blue-600 font-medium">
             Computing SHAP feature attributions...
           </div>
         )}
         {error && (
-          <div className="mt-4 p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm text-rose-300">
+          <div className="mt-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-sm text-rose-700">
             {error}
           </div>
         )}
@@ -77,58 +79,59 @@ export function ShapDrawer({ detectionId, initialData, onClose }) {
         {detail && !loading && (
           <div className="mt-5 space-y-5">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="soc-card p-3">
-                <span className="text-[11px] uppercase text-slate-400">Classification</span>
-                <div className="mt-1">
+              <div className="soc-card p-3 bg-slate-50/60">
+                <span className="text-[11px] font-semibold uppercase text-slate-500">Classification</span>
+                <div className="mt-1.5">
                   <ClassificationBadge classification={detail.traffic_classification} />
                 </div>
               </div>
-              <div className="soc-card p-3">
-                <span className="text-[11px] uppercase text-slate-400">Category</span>
-                <p className="text-sm font-semibold text-slate-100 mt-1">{detail.attack_category}</p>
+              <div className="soc-card p-3 bg-slate-50/60">
+                <span className="text-[11px] font-semibold uppercase text-slate-500">Category</span>
+                <p className="text-sm font-bold text-slate-900 mt-1">{detail.attack_category}</p>
               </div>
-              <div className="soc-card p-3">
-                <span className="text-[11px] uppercase text-slate-400">Attack Prob.</span>
-                <p className="text-sm font-mono font-semibold text-cyan-300 mt-1">
+              <div className="soc-card p-3 bg-slate-50/60">
+                <span className="text-[11px] font-semibold uppercase text-slate-500">Attack Prob.</span>
+                <p className="text-sm font-mono font-bold text-blue-600 mt-1 tabular-nums">
                   {(detail.attack_probability * 100).toFixed(2)}%
                 </p>
               </div>
-              <div className="soc-card p-3">
-                <span className="text-[11px] uppercase text-slate-400">Risk Tier</span>
-                <div className="mt-1">
+              <div className="soc-card p-3 bg-slate-50/60">
+                <span className="text-[11px] font-semibold uppercase text-slate-500">Risk Tier</span>
+                <div className="mt-1.5">
                   <RiskBadge level={detail.risk_level} />
                 </div>
               </div>
             </div>
 
-            <div className="p-3.5 rounded-lg bg-violet-500/10 border border-violet-500/25 flex items-start gap-2.5 text-xs text-slate-300">
-              <Info className="w-4 h-4 text-violet-400 shrink-0 mt-0.5" />
+            <div className="p-3.5 rounded-lg bg-indigo-50 border border-indigo-200 flex items-start gap-2.5 text-xs text-indigo-900">
+              <Info className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
               <span>
-                Positive SHAP values (rose) pushed the ANN attack score upward; negative values (cyan) pushed toward
+                Positive SHAP values (rose) pushed the ANN attack score upward; negative values (blue) pushed toward
                 BENIGN. Feature attributions quantify statistical model influence and are not causal proof.
               </span>
             </div>
 
             {chartData.length > 0 ? (
               <div className="soc-card p-4">
-                <h3 className="text-sm font-semibold text-slate-200 mb-3">
+                <h3 className="text-sm font-semibold text-slate-900 mb-3">
                   Top Contributing Network Flow Features (SHAP Impact)
                 </h3>
                 <div className="h-72">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={chartData} layout="vertical" margin={{ left: 20, right: 20 }}>
-                      <XAxis type="number" tick={{ fill: "#94a3b8", fontSize: 11 }} />
+                      <XAxis type="number" tick={{ fill: "#64748b", fontSize: 11 }} />
                       <YAxis
                         type="category"
                         dataKey="feature"
                         width={165}
-                        tick={{ fill: "#cbd5e1", fontSize: 11 }}
+                        tick={{ fill: "#334155", fontSize: 11 }}
                       />
-                      <ReferenceLine x={0} stroke="#475569" />
+                      <ReferenceLine x={0} stroke="#94a3b8" />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: "#0f172a",
-                          borderColor: "#334155",
+                          backgroundColor: "#ffffff",
+                          borderColor: "#cbd5e1",
+                          color: "#0f172a",
                           fontSize: "12px",
                         }}
                         formatter={(val) => [Number(val).toFixed(5), "SHAP Impact"]}
@@ -137,7 +140,7 @@ export function ShapDrawer({ detectionId, initialData, onClose }) {
                         {chartData.map((entry, idx) => (
                           <Cell
                             key={idx}
-                            fill={entry.shap_value >= 0 ? "#f43f5e" : "#06b6d4"}
+                            fill={entry.shap_value >= 0 ? "#e11d48" : "#0284c7"}
                           />
                         ))}
                       </Bar>
@@ -146,26 +149,26 @@ export function ShapDrawer({ detectionId, initialData, onClose }) {
                 </div>
               </div>
             ) : (
-              <div className="soc-card p-4 text-sm text-slate-400">
+              <div className="soc-card p-4 text-sm text-slate-500">
                 SHAP attribution details are not available for this record.
               </div>
             )}
 
             <div className="soc-card p-4">
-              <h3 className="text-sm font-semibold text-slate-200 mb-3">Class Probability Breakdown</h3>
-              <div className="space-y-2">
+              <h3 className="text-sm font-semibold text-slate-900 mb-3">Class Probability Breakdown</h3>
+              <div className="space-y-2.5">
                 {Object.entries(detail.class_probabilities || {})
                   .sort((a, b) => b[1] - a[1])
                   .map(([cls, prob]) => (
                     <div key={cls} className="flex items-center gap-3 text-xs">
-                      <span className="w-28 text-slate-300 truncate">{cls}</span>
-                      <div className="flex-1 h-2 rounded-full bg-slate-800 overflow-hidden">
+                      <span className="w-28 text-slate-700 font-medium truncate">{cls}</span>
+                      <div className="flex-1 h-2 rounded-full bg-slate-100 overflow-hidden border border-slate-200/60">
                         <div
-                          className={`h-full ${cls === "BENIGN" ? "bg-emerald-500" : "bg-cyan-400"}`}
+                          className={`h-full ${cls === "BENIGN" ? "bg-emerald-500" : "bg-blue-600"}`}
                           style={{ width: `${Math.min(100, prob * 100)}%` }}
                         />
                       </div>
-                      <span className="w-16 text-right font-mono text-slate-300">
+                      <span className="w-16 text-right font-mono font-medium text-slate-700 tabular-nums">
                         {(prob * 100).toFixed(2)}%
                       </span>
                     </div>

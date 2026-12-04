@@ -14,11 +14,11 @@ export function ThreatDetectionPage() {
   const [error, setError] = useState("");
   const [selectedId, setSelectedId] = useState(null);
 
-  const loadThreats = () => {
+  const loadThreats = (targetPage = page) => {
     setLoading(true);
     setError("");
     const params = new URLSearchParams({
-      page: String(page),
+      page: String(targetPage),
       page_size: "25",
       classification: "MALICIOUS",
     });
@@ -36,39 +36,40 @@ export function ThreatDetectionPage() {
   };
 
   useEffect(() => {
-    loadThreats();
+    loadThreats(page);
   }, [page, riskFilter]);
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2.5">
-            <ShieldAlert className="w-6 h-6 text-rose-400" />
+          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2.5">
+            <ShieldAlert className="w-6 h-6 text-rose-600" />
             Threat Detection Console
           </h1>
-          <p className="text-sm text-slate-400 mt-0.5">
+          <p className="text-sm text-slate-500 mt-0.5">
             Detected malicious traffic alerts persisted in PostgreSQL (network IPs/protocols shown when present in input)
           </p>
         </div>
-        <button
-          onClick={loadThreats}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs border border-slate-700"
-        >
+        <button onClick={() => loadThreats(page)} className="btn-secondary">
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
           Refresh
         </button>
       </div>
 
-      {/* Filters */}
       <div className="soc-card p-4 flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && loadThreats()}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                setPage(1);
+                loadThreats(1);
+              }
+            }}
             placeholder="Search attack category, IP, protocol..."
             className="soc-input w-full pl-9"
           />
@@ -90,28 +91,28 @@ export function ThreatDetectionPage() {
         <button
           onClick={() => {
             setPage(1);
-            loadThreats();
+            loadThreats(1);
           }}
-          className="px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 text-xs font-semibold"
+          className="btn-primary px-5"
         >
           Apply
         </button>
       </div>
 
       {error && (
-        <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">{error}</div>
+        <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700">{error}</div>
       )}
 
       <div className="soc-card p-5">
         {loading ? (
-          <div className="py-12 text-center text-sm text-cyan-300">Loading threat detections...</div>
+          <div className="py-12 text-center text-sm text-blue-600 font-medium">Loading threat detections...</div>
         ) : items.length === 0 ? (
-          <div className="py-12 text-center text-sm text-slate-500">No malicious threats match the current filter.</div>
+          <div className="py-12 text-center text-sm text-slate-400">No malicious threats match the current filter.</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-800 text-slate-400 uppercase">
+                <tr className="border-b border-slate-200 text-slate-500 uppercase">
                   <th className="py-2.5 pr-3">Threat ID</th>
                   <th className="py-2.5 pr-3">Attack Category</th>
                   <th className="py-2.5 pr-3">Source IP</th>
@@ -123,29 +124,29 @@ export function ThreatDetectionPage() {
                   <th className="py-2.5">SHAP</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60">
+              <tbody className="divide-y divide-slate-100">
                 {items.map((t) => (
-                  <tr key={t.prediction_id} className="hover:bg-slate-800/30">
-                    <td className="py-2.5 pr-3 font-mono text-slate-300">#{t.prediction_id}</td>
-                    <td className="py-2.5 pr-3 font-semibold text-rose-300">{t.attack_category}</td>
-                    <td className="py-2.5 pr-3 font-mono text-slate-400">{t.source_ip || "Not in CSV"}</td>
-                    <td className="py-2.5 pr-3 font-mono text-slate-400">{t.destination_ip || "Not in CSV"}</td>
-                    <td className="py-2.5 pr-3 font-mono text-slate-400">
+                  <tr key={t.prediction_id} className="hover:bg-slate-50 transition-colors">
+                    <td className="py-2.5 pr-3 font-mono text-slate-600">#{t.prediction_id}</td>
+                    <td className="py-2.5 pr-3 font-bold text-rose-700">{t.attack_category}</td>
+                    <td className="py-2.5 pr-3 font-mono text-slate-500">{t.source_ip || "Not in CSV"}</td>
+                    <td className="py-2.5 pr-3 font-mono text-slate-500">{t.destination_ip || "Not in CSV"}</td>
+                    <td className="py-2.5 pr-3 font-mono text-slate-500">
                       {t.protocol || "N/A"} / {t.destination_port ?? "N/A"}
                     </td>
-                    <td className="py-2.5 pr-3 font-mono text-cyan-300">
+                    <td className="py-2.5 pr-3 font-mono font-semibold text-blue-700 tabular-nums">
                       {(t.prediction_confidence * 100).toFixed(2)}%
                     </td>
                     <td className="py-2.5 pr-3">
                       <RiskBadge level={t.risk_level} />
                     </td>
-                    <td className="py-2.5 pr-3 font-mono text-slate-400">
+                    <td className="py-2.5 pr-3 font-mono text-slate-500">
                       {new Date(t.timestamp).toLocaleString()}
                     </td>
                     <td className="py-2.5">
                       <button
                         onClick={() => setSelectedId(t.prediction_id)}
-                        className="text-violet-400 hover:underline font-medium"
+                        className="text-indigo-600 hover:underline font-semibold"
                       >
                         Explain
                       </button>
@@ -157,21 +158,21 @@ export function ThreatDetectionPage() {
           </div>
         )}
 
-        <div className="mt-4 flex items-center justify-between text-xs text-slate-400">
+        <div className="mt-4 flex items-center justify-between text-xs text-slate-500 pt-3 border-t border-slate-100">
           <span>Total threats: {total}</span>
-          <div className="flex gap-2">
+          <div className="flex items-center gap-2">
             <button
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="px-3 py-1.5 rounded bg-slate-800 disabled:opacity-40"
+              className="btn-secondary py-1 px-3"
             >
               Previous
             </button>
-            <span className="px-2 py-1.5">Page {page}</span>
+            <span className="px-2 font-medium text-slate-700">Page {page}</span>
             <button
               disabled={page * 25 >= total}
               onClick={() => setPage((p) => p + 1)}
-              className="px-3 py-1.5 rounded bg-slate-800 disabled:opacity-40"
+              className="btn-secondary py-1 px-3"
             >
               Next
             </button>

@@ -179,19 +179,19 @@ export function TrafficAnalysisPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-50">Traffic Analysis & CSV Inspection</h1>
-          <p className="text-sm text-slate-400 mt-0.5">
+          <h1 className="text-2xl font-bold text-slate-900">Traffic Analysis & CSV Inspection</h1>
+          <p className="text-sm text-slate-500 mt-0.5">
             Run batch CSV flow scoring or inspect individual network flows with real-time SHAP explanations
           </p>
         </div>
-        <div className="inline-flex rounded-lg bg-[#080e1c] p-1 border border-slate-800">
+        <div className="inline-flex rounded-lg bg-slate-100 p-1 border border-slate-200">
           <button
             type="button"
             onClick={() => setActiveTab("batch")}
             className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition ${
               activeTab === "batch"
-                ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30"
-                : "text-slate-400 hover:text-slate-200"
+                ? "bg-white text-blue-700 shadow-sm border border-slate-200"
+                : "text-slate-600 hover:text-slate-900"
             }`}
           >
             Batch CSV Analysis
@@ -201,8 +201,8 @@ export function TrafficAnalysisPage() {
             onClick={() => setActiveTab("single")}
             className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition ${
               activeTab === "single"
-                ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30"
-                : "text-slate-400 hover:text-slate-200"
+                ? "bg-white text-blue-700 shadow-sm border border-slate-200"
+                : "text-slate-600 hover:text-slate-900"
             }`}
           >
             Single-Flow Inspector
@@ -211,7 +211,7 @@ export function TrafficAnalysisPage() {
       </div>
 
       {error && (
-        <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">
+        <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700">
           {error}
         </div>
       )}
@@ -222,7 +222,7 @@ export function TrafficAnalysisPage() {
             <button
               onClick={runHeldOutSampleBatch}
               disabled={runningSample}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 border border-violet-500/30 text-xs font-semibold transition disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition disabled:opacity-50"
             >
               <Play className="w-3.5 h-3.5" />
               {runningSample ? "Running 50 Test Flows..." : "Quick Analyze 50 Held-Out Test Flows"}
@@ -231,15 +231,15 @@ export function TrafficAnalysisPage() {
 
           <form onSubmit={handleUpload} className="soc-card p-6">
             <div className="flex flex-col md:flex-row items-stretch md:items-center gap-4">
-              <label className="flex-1 border-2 border-dashed border-slate-700 hover:border-cyan-500/60 rounded-xl p-5 flex items-center gap-4 cursor-pointer transition bg-[#070d1a]">
-                <div className="p-3 rounded-lg bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+              <label className="flex-1 border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-xl p-5 flex items-center gap-4 cursor-pointer transition bg-slate-50/70">
+                <div className="p-3 rounded-lg bg-blue-50 text-blue-600 border border-blue-200">
                   <FileUp className="w-6 h-6" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-slate-200 truncate">
+                  <p className="text-sm font-semibold text-slate-800 truncate">
                     {file ? file.name : "Select network traffic CSV file (.csv, max 25 MB / 5,000 rows)"}
                   </p>
-                  <p className="text-xs text-slate-400 mt-0.5">
+                  <p className="text-xs text-slate-500 mt-0.5">
                     {file
                       ? `${(file.size / 1024).toFixed(1)} KB ready for ANN classification`
                       : "Supports CICIDS2017 flow feature headers; malformed or non-CSV files are rejected"}
@@ -255,7 +255,7 @@ export function TrafficAnalysisPage() {
               <button
                 type="submit"
                 disabled={uploading || !file}
-                className="px-6 py-3.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm transition disabled:opacity-50 shrink-0"
+                className="btn-primary px-6 py-3.5 rounded-xl text-sm shrink-0"
               >
                 {uploading ? "Analysing Flows..." : "Run ANN Analysis"}
               </button>
@@ -266,26 +266,26 @@ export function TrafficAnalysisPage() {
             <div className="space-y-4">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <div className="soc-card p-4">
-                  <p className="text-xs text-slate-400">Total Analysed</p>
-                  <p className="text-xl font-bold font-mono text-slate-100 mt-1">{batchResult.total_records}</p>
+                  <p className="text-xs font-medium text-slate-500">Total Analysed</p>
+                  <p className="text-xl font-bold font-mono text-slate-900 mt-1">{batchResult.total_records}</p>
                 </div>
                 <div className="soc-card p-4">
-                  <p className="text-xs text-slate-400">Benign Flows</p>
-                  <p className="text-xl font-bold font-mono text-emerald-400 mt-1 flex items-center gap-1.5">
+                  <p className="text-xs font-medium text-slate-500">Benign Flows</p>
+                  <p className="text-xl font-bold font-mono text-emerald-600 mt-1 flex items-center gap-1.5">
                     <ShieldCheck className="w-4 h-4" />
                     {batchResult.benign_count}
                   </p>
                 </div>
                 <div className="soc-card p-4">
-                  <p className="text-xs text-slate-400">Malicious Flows</p>
-                  <p className="text-xl font-bold font-mono text-rose-400 mt-1 flex items-center gap-1.5">
+                  <p className="text-xs font-medium text-slate-500">Malicious Flows</p>
+                  <p className="text-xl font-bold font-mono text-rose-600 mt-1 flex items-center gap-1.5">
                     <AlertTriangle className="w-4 h-4" />
                     {batchResult.malicious_count}
                   </p>
                 </div>
                 <div className="soc-card p-4">
-                  <p className="text-xs text-slate-400">Critical Alerts</p>
-                  <p className="text-xl font-bold font-mono text-amber-400 mt-1">{batchResult.critical_count}</p>
+                  <p className="text-xs font-medium text-slate-500">Critical Alerts</p>
+                  <p className="text-xl font-bold font-mono text-amber-600 mt-1">{batchResult.critical_count}</p>
                 </div>
               </div>
 
@@ -303,10 +303,7 @@ export function TrafficAnalysisPage() {
                       <option value="BENIGN">Benign Only ({batchResult.benign_count})</option>
                     </select>
                   </div>
-                  <button
-                    onClick={downloadReportCsv}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700"
-                  >
+                  <button onClick={downloadReportCsv} className="btn-secondary">
                     <Download className="w-3.5 h-3.5" />
                     Download Prediction Report (CSV)
                   </button>
@@ -315,7 +312,7 @@ export function TrafficAnalysisPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-slate-800 text-slate-400 uppercase">
+                      <tr className="border-b border-slate-200 text-slate-500 uppercase">
                         <th className="py-2 pr-3">ID</th>
                         <th className="py-2 pr-3">Classification</th>
                         <th className="py-2 pr-3">Category</th>
@@ -326,30 +323,30 @@ export function TrafficAnalysisPage() {
                         <th className="py-2">SHAP</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-800/60">
+                    <tbody className="divide-y divide-slate-100">
                       {filteredPredictions.slice(0, 200).map((p) => (
-                        <tr key={p.prediction_id} className="hover:bg-slate-800/30">
-                          <td className="py-2.5 pr-3 font-mono text-slate-300">#{p.prediction_id}</td>
+                        <tr key={p.prediction_id} className="hover:bg-slate-50">
+                          <td className="py-2.5 pr-3 font-mono text-slate-600">#{p.prediction_id}</td>
                           <td className="py-2.5 pr-3">
                             <ClassificationBadge classification={p.traffic_classification} />
                           </td>
-                          <td className="py-2.5 pr-3 font-medium text-slate-200">{p.attack_category}</td>
-                          <td className="py-2.5 pr-3 font-mono text-cyan-300 tabular-nums">
+                          <td className="py-2.5 pr-3 font-semibold text-slate-900">{p.attack_category}</td>
+                          <td className="py-2.5 pr-3 font-mono font-semibold text-blue-700 tabular-nums">
                             {(p.attack_probability * 100).toFixed(2)}%
                           </td>
-                          <td className="py-2.5 pr-3 font-mono text-slate-300 tabular-nums">
+                          <td className="py-2.5 pr-3 font-mono text-slate-600 tabular-nums">
                             {(p.prediction_confidence * 100).toFixed(2)}%
                           </td>
                           <td className="py-2.5 pr-3">
                             <RiskBadge level={p.risk_level} />
                           </td>
-                          <td className="py-2.5 pr-3 font-mono text-slate-400">
+                          <td className="py-2.5 pr-3 font-mono text-slate-500">
                             {p.destination_port ?? "N/A"}
                           </td>
                           <td className="py-2.5">
                             <button
                               onClick={() => setSelectedId(p.prediction_id)}
-                              className="text-violet-400 hover:underline font-medium"
+                              className="text-indigo-600 hover:underline font-semibold"
                             >
                               Inspect
                             </button>
@@ -366,13 +363,13 @@ export function TrafficAnalysisPage() {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <form onSubmit={runSingleFlowPrediction} className="soc-card p-5 lg:col-span-2 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
               <div>
-                <h2 className="text-sm font-semibold text-slate-100 flex items-center gap-2">
-                  <Cpu className="w-4 h-4 text-cyan-400" />
-                  Single-Flow Feature Inspector (`POST /api/predict`)
+                <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <Cpu className="w-4 h-4 text-blue-600" />
+                  Single-Flow Feature Inspector (POST /api/predict)
                 </h2>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-slate-500 mt-0.5">
                   Load an authentic held-out CICIDS2017 flow, adjust telemetry fields, and run ANN + SHAP inference
                 </p>
               </div>
@@ -380,7 +377,7 @@ export function TrafficAnalysisPage() {
                 type="button"
                 onClick={loadSingleSampleFlow}
                 disabled={loadingSampleFlow}
-                className="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-xs font-semibold shrink-0"
+                className="btn-secondary shrink-0"
               >
                 {loadingSampleFlow ? "Loading..." : "Load Held-Out Flow"}
               </button>
@@ -389,15 +386,15 @@ export function TrafficAnalysisPage() {
             {flowFeatures ? (
               <>
                 {flowGroundTruth && (
-                  <div className="text-xs text-slate-400">
-                    Dataset Label (for verification):{" "}
-                    <span className="font-mono text-violet-300 font-semibold">{flowGroundTruth}</span>
+                  <div className="text-xs text-slate-600 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
+                    Dataset Ground Truth Label:{" "}
+                    <span className="font-mono text-indigo-700 font-bold">{flowGroundTruth}</span>
                   </div>
                 )}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {KEY_INSPECTOR_FIELDS.map((field) => (
                     <div key={field}>
-                      <label className="block text-[11px] text-slate-400 mb-1 truncate">{field}</label>
+                      <label className="block text-[11px] font-medium text-slate-600 mb-1 truncate">{field}</label>
                       <input
                         type="number"
                         step="any"
@@ -413,25 +410,21 @@ export function TrafficAnalysisPage() {
                     </div>
                   ))}
                 </div>
-                <button
-                  type="submit"
-                  disabled={predictingSingle}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs transition"
-                >
+                <button type="submit" disabled={predictingSingle} className="btn-primary py-2.5 px-5">
                   <Sparkles className="w-3.5 h-3.5" />
                   {predictingSingle ? "Predicting..." : "Run Single-Flow Prediction & SHAP"}
                 </button>
               </>
             ) : (
               <div className="py-12 text-center text-sm text-slate-500">
-                Click <strong className="text-cyan-300">Load Held-Out Flow</strong> to populate all 78 CICIDS2017 flow
+                Click <strong className="text-blue-600">Load Held-Out Flow</strong> to populate all 78 CICIDS2017 flow
                 features from the test split.
               </div>
             )}
           </form>
 
           <div className="soc-card p-5 space-y-4">
-            <h3 className="text-sm font-semibold text-slate-100 border-b border-slate-800 pb-3">
+            <h3 className="text-sm font-bold text-slate-900 border-b border-slate-200 pb-3">
               Prediction & SHAP Output
             </h3>
             {singleResult ? (
@@ -441,28 +434,28 @@ export function TrafficAnalysisPage() {
                   <RiskBadge level={singleResult.risk_level} />
                 </div>
                 <div className="grid grid-cols-2 gap-2.5">
-                  <div className="p-3 rounded-lg bg-[#070d1a] border border-slate-800">
-                    <span className="text-slate-400 block">Attack Category</span>
-                    <span className="font-semibold text-slate-100 text-sm">{singleResult.attack_category}</span>
+                  <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                    <span className="text-slate-500 block">Attack Category</span>
+                    <span className="font-bold text-slate-900 text-sm">{singleResult.attack_category}</span>
                   </div>
-                  <div className="p-3 rounded-lg bg-[#070d1a] border border-slate-800">
-                    <span className="text-slate-400 block">Attack Prob.</span>
-                    <span className="font-mono font-semibold text-cyan-300 text-sm">
+                  <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                    <span className="text-slate-500 block">Attack Prob.</span>
+                    <span className="font-mono font-bold text-blue-700 text-sm">
                       {(singleResult.attack_probability * 100).toFixed(2)}%
                     </span>
                   </div>
                 </div>
                 <div>
-                  <p className="text-[11px] uppercase text-slate-400 mb-2 font-semibold">
+                  <p className="text-[11px] uppercase text-slate-500 mb-2 font-bold">
                     Top SHAP Feature Influences
                   </p>
                   <div className="space-y-1.5">
                     {(singleResult.shap_explanation?.top_contributions || []).slice(0, 6).map((c) => (
                       <div key={c.feature} className="flex items-center justify-between gap-2">
-                        <span className="text-slate-300 truncate">{c.feature}</span>
+                        <span className="text-slate-700 truncate">{c.feature}</span>
                         <span
-                          className={`font-mono shrink-0 ${
-                            c.shap_value >= 0 ? "text-rose-400" : "text-cyan-400"
+                          className={`font-mono font-semibold shrink-0 ${
+                            c.shap_value >= 0 ? "text-rose-600" : "text-blue-600"
                           }`}
                         >
                           {c.shap_value >= 0 ? "+" : ""}
@@ -474,13 +467,13 @@ export function TrafficAnalysisPage() {
                 </div>
                 <button
                   onClick={() => setSelectedId(singleResult.prediction_id)}
-                  className="w-full py-2 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 border border-violet-500/30 font-semibold"
+                  className="w-full py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-semibold"
                 >
                   Open Full SHAP Breakdown
                 </button>
               </div>
             ) : (
-              <div className="py-12 text-center text-xs text-slate-500">
+              <div className="py-12 text-center text-xs text-slate-400">
                 Run a prediction to inspect real-time ANN probabilities and SHAP attributions.
               </div>
             )}

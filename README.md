@@ -185,12 +185,12 @@ Evaluated on **378,355 untouched held-out test flows**:
 
 | Model | Accuracy | Macro Precision | Macro Recall | Macro F1 | Weighted F1 | Macro ROC-AUC | Inference (ms / 1k flows) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| **ANN (TensorFlow/Keras, v1.1.0)** | **98.92%** | 71.06% | 92.82% | 74.76% | **99.17%** | 0.9753 (Weighted: **0.9998**) | **0.424 ms** |
-| **Logistic Regression** | 85.61% | 50.07% | 94.94% | 55.77% | 90.03% | 0.9949 | 0.096 ms |
-| **Decision Tree** | **99.73%** | 80.65% | **99.75%** | **86.96%** | **99.77%** | 0.9988 | 0.115 ms |
-| **Random Forest** | 99.48% | **86.29%** | 95.27% | 86.43% | 99.64% | **0.99996** | 1.421 ms |
+| **ANN (TensorFlow/Keras, v1.1.0)** | **99.01%** | 71.63% | 94.57% | 75.85% | **99.20%** | **0.9959** (Weighted: **0.9999**) | **0.486 ms** |
+| **Logistic Regression** | 85.61% | 50.07% | 94.94% | 55.77% | 90.03% | 0.9949 | 0.098 ms |
+| **Decision Tree** | **99.73%** | 80.65% | **99.75%** | **86.96%** | **99.77%** | 0.9988 | 0.072 ms |
+| **Random Forest** | 99.48% | **86.29%** | 95.27% | 86.43% | 99.64% | **0.99996** | 1.525 ms |
 
-**Objective Model Assessment:** On tabular CICIDS2017 flow statistics, tree ensembles (`Decision Tree` at 86.96% Macro F1 and `Random Forest` at 86.43% Macro F1) outperform the ANN on rare-class Macro F1 (`Heartbleed` has only 2 test samples and `Infiltration` has 5 test samples). The ANN provides strong overall weighted accuracy (98.92%) and weighted F1 (99.17%), low vectorized mini-batch latency (0.424 ms / 1k flows), and continuous softmax probabilities for configurable SOC risk tiering (`BENIGN`, `LOW RISK`, `MEDIUM RISK`, `HIGH RISK`, `CRITICAL`).
+**Objective Model Assessment:** On tabular CICIDS2017 flow statistics, tree ensembles (`Decision Tree` at 86.96% Macro F1 and `Random Forest` at 86.43% Macro F1) outperform the ANN on rare-class Macro F1 (`Heartbleed` has only 2 test samples and `Infiltration` has 5 test samples). The ANN provides strong overall accuracy (99.01%), weighted F1 (99.20%), macro ROC-AUC (0.9959), low vectorized mini-batch latency (0.486 ms / 1k flows), and continuous softmax probabilities for configurable SOC risk tiering (`BENIGN`, `LOW RISK`, `MEDIUM RISK`, `HIGH RISK`, `CRITICAL`).
 
 ## 13. API Documentation
 

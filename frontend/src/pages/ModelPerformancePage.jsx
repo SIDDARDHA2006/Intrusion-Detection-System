@@ -42,8 +42,8 @@ export function ModelPerformancePage() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <div className="py-20 text-center text-sm text-cyan-300">Loading model evaluation...</div>;
-  if (error) return <div className="soc-card p-6 text-rose-300">{error}</div>;
+  if (loading) return <div className="py-20 text-center text-sm text-blue-600 font-medium">Loading model evaluation...</div>;
+  if (error) return <div className="soc-card p-6 text-rose-700 border-rose-200">{error}</div>;
 
   const ann = metrics?.ann_metrics || {};
   const meta = info?.metadata || {};
@@ -73,16 +73,16 @@ export function ModelPerformancePage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-50 flex items-center gap-2.5">
-            <Cpu className="w-6 h-6 text-cyan-400" />
+          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2.5">
+            <Cpu className="w-6 h-6 text-blue-600" />
             ANN Model Performance & Evaluation
           </h1>
-          <p className="text-sm text-slate-400 mt-0.5">
-            Active Version <span className="text-cyan-300 font-mono">{metrics?.version}</span> •{" "}
+          <p className="text-sm text-slate-500 mt-0.5">
+            Active Version <span className="text-blue-700 font-mono font-semibold">{metrics?.version}</span> •{" "}
             {meta?.dataset?.name} ({meta?.dataset?.split_counts?.test?.toLocaleString()} held-out test flows)
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
           <CheckCircle2 className="w-3.5 h-3.5" />
           Verified Held-Out Evaluation
         </span>
@@ -99,17 +99,17 @@ export function ModelPerformancePage() {
           { label: "Macro ROC-AUC", val: ann.roc_auc_macro ? ann.roc_auc_macro.toFixed(4) : "N/A" },
         ].map((card) => (
           <div key={card.label} className="soc-card p-4">
-            <p className="text-[11px] uppercase text-slate-400">{card.label}</p>
-            <p className="text-xl font-bold font-mono text-cyan-300 mt-1 tabular-nums">{card.val}</p>
+            <p className="text-[11px] font-semibold uppercase text-slate-500">{card.label}</p>
+            <p className="text-xl font-bold font-mono text-blue-700 mt-1 tabular-nums">{card.val}</p>
           </div>
         ))}
       </div>
 
       {metrics?.selection_rationale && (
-        <div className="soc-card p-4 border-cyan-500/25 bg-cyan-500/5 flex items-start gap-3 text-xs text-slate-300 leading-relaxed">
-          <Info className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
+        <div className="soc-card p-4 border-blue-200 bg-blue-50/70 flex items-start gap-3 text-xs text-slate-700 leading-relaxed">
+          <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
           <div>
-            <p className="font-semibold text-cyan-200 mb-1">Objective Model Comparison & Architecture Rationale</p>
+            <p className="font-bold text-slate-900 mb-1">Objective Model Comparison & Architecture Rationale</p>
             <p>{metrics.selection_rationale}</p>
           </div>
         </div>
@@ -119,34 +119,34 @@ export function ModelPerformancePage() {
       {epochsData.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div className="soc-card p-5">
-            <h3 className="text-sm font-semibold text-slate-100 mb-3">Training vs Validation Accuracy</h3>
+            <h3 className="text-sm font-bold text-slate-900 mb-3">Training vs Validation Accuracy</h3>
             <div className="h-60">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={epochsData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                  <XAxis dataKey="epoch" tick={{ fill: "#94a3b8", fontSize: 11 }} />
-                  <YAxis domain={["auto", 1]} tick={{ fill: "#94a3b8", fontSize: 11 }} />
-                  <Tooltip contentStyle={{ backgroundColor: "#0f172a", borderColor: "#334155", fontSize: 12 }} />
-                  <Legend />
-                  <Line type="monotone" dataKey="accuracy" stroke="#38bdf8" strokeWidth={2} dot={false} name="Train Acc" />
-                  <Line type="monotone" dataKey="val_accuracy" stroke="#10b981" strokeWidth={2} dot={false} name="Val Acc" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <XAxis dataKey="epoch" tick={{ fill: "#64748b", fontSize: 11 }} />
+                  <YAxis domain={["auto", 1]} tick={{ fill: "#64748b", fontSize: 11 }} />
+                  <Tooltip contentStyle={{ backgroundColor: "#ffffff", borderColor: "#cbd5e1", fontSize: 12 }} />
+                  <Legend wrapperStyle={{ fontSize: "12px" }} />
+                  <Line type="monotone" dataKey="accuracy" stroke="#2563eb" strokeWidth={2} dot={false} name="Train Acc" />
+                  <Line type="monotone" dataKey="val_accuracy" stroke="#059669" strokeWidth={2} dot={false} name="Val Acc" />
                 </LineChart>
               </ResponsiveContainer>
             </div>
           </div>
 
           <div className="soc-card p-5">
-            <h3 className="text-sm font-semibold text-slate-100 mb-3">Training vs Validation Loss</h3>
+            <h3 className="text-sm font-bold text-slate-900 mb-3">Training vs Validation Loss</h3>
             <div className="h-60">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={epochsData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                  <XAxis dataKey="epoch" tick={{ fill: "#94a3b8", fontSize: 11 }} />
-                  <YAxis tick={{ fill: "#94a3b8", fontSize: 11 }} />
-                  <Tooltip contentStyle={{ backgroundColor: "#0f172a", borderColor: "#334155", fontSize: 12 }} />
-                  <Legend />
-                  <Line type="monotone" dataKey="loss" stroke="#f43f5e" strokeWidth={2} dot={false} name="Train Loss" />
-                  <Line type="monotone" dataKey="val_loss" stroke="#f59e0b" strokeWidth={2} dot={false} name="Val Loss" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <XAxis dataKey="epoch" tick={{ fill: "#64748b", fontSize: 11 }} />
+                  <YAxis tick={{ fill: "#64748b", fontSize: 11 }} />
+                  <Tooltip contentStyle={{ backgroundColor: "#ffffff", borderColor: "#cbd5e1", fontSize: 12 }} />
+                  <Legend wrapperStyle={{ fontSize: "12px" }} />
+                  <Line type="monotone" dataKey="loss" stroke="#e11d48" strokeWidth={2} dot={false} name="Train Loss" />
+                  <Line type="monotone" dataKey="val_loss" stroke="#d97706" strokeWidth={2} dot={false} name="Val Loss" />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -157,28 +157,28 @@ export function ModelPerformancePage() {
       {/* Baseline Model Comparison */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div className="soc-card p-5">
-          <h3 className="text-sm font-semibold text-slate-100 mb-3">Baseline Comparison (%)</h3>
+          <h3 className="text-sm font-bold text-slate-900 mb-3">Baseline Comparison (%)</h3>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={comparisonRows}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                <XAxis dataKey="model" tick={{ fill: "#94a3b8", fontSize: 10 }} />
-                <YAxis domain={[0, 100]} tick={{ fill: "#94a3b8", fontSize: 11 }} />
-                <Tooltip contentStyle={{ backgroundColor: "#0f172a", borderColor: "#334155", fontSize: 12 }} />
-                <Legend />
-                <Bar dataKey="accuracy" fill="#38bdf8" name="Accuracy %" />
-                <Bar dataKey="f1_macro" fill="#8b5cf6" name="Macro F1 %" />
-                <Bar dataKey="f1_weighted" fill="#10b981" name="Weighted F1 %" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <XAxis dataKey="model" tick={{ fill: "#64748b", fontSize: 10 }} />
+                <YAxis domain={[0, 100]} tick={{ fill: "#64748b", fontSize: 11 }} />
+                <Tooltip contentStyle={{ backgroundColor: "#ffffff", borderColor: "#cbd5e1", fontSize: 12 }} />
+                <Legend wrapperStyle={{ fontSize: "12px" }} />
+                <Bar dataKey="accuracy" fill="#2563eb" name="Accuracy %" />
+                <Bar dataKey="f1_macro" fill="#4f46e5" name="Macro F1 %" />
+                <Bar dataKey="f1_weighted" fill="#059669" name="Weighted F1 %" />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
         <div className="soc-card p-5 overflow-x-auto">
-          <h3 className="text-sm font-semibold text-slate-100 mb-3">Evaluation Comparison Table</h3>
+          <h3 className="text-sm font-bold text-slate-900 mb-3">Evaluation Comparison Table</h3>
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-800 text-slate-400 uppercase">
+              <tr className="border-b border-slate-200 text-slate-500 uppercase">
                 <th className="py-2 pr-3">Model</th>
                 <th className="py-2 pr-3">Accuracy</th>
                 <th className="py-2 pr-3">Macro F1</th>
@@ -187,15 +187,15 @@ export function ModelPerformancePage() {
                 <th className="py-2">ms / 1k</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60 font-mono tabular-nums">
+            <tbody className="divide-y divide-slate-100 font-mono tabular-nums">
               {comparisonRows.map((row) => (
                 <tr key={row.model}>
-                  <td className="py-2.5 pr-3 font-sans font-medium text-slate-200">{row.model}</td>
-                  <td className="py-2.5 pr-3 text-cyan-300">{row.accuracy}%</td>
-                  <td className="py-2.5 pr-3 text-violet-300">{row.f1_macro}%</td>
-                  <td className="py-2.5 pr-3 text-emerald-300">{row.f1_weighted}%</td>
-                  <td className="py-2.5 pr-3 text-slate-300">{row.roc_auc ? `${row.roc_auc}%` : "N/A"}</td>
-                  <td className="py-2.5 text-slate-400">{row.inference_ms_per_1k}</td>
+                  <td className="py-2.5 pr-3 font-sans font-semibold text-slate-900">{row.model}</td>
+                  <td className="py-2.5 pr-3 text-blue-700 font-semibold">{row.accuracy}%</td>
+                  <td className="py-2.5 pr-3 text-indigo-700 font-semibold">{row.f1_macro}%</td>
+                  <td className="py-2.5 pr-3 text-emerald-700 font-semibold">{row.f1_weighted}%</td>
+                  <td className="py-2.5 pr-3 text-slate-700">{row.roc_auc ? `${row.roc_auc}%` : "N/A"}</td>
+                  <td className="py-2.5 text-slate-500">{row.inference_ms_per_1k}</td>
                 </tr>
               ))}
             </tbody>
@@ -207,10 +207,10 @@ export function ModelPerformancePage() {
       {classes.length > 0 && (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
           <div className="soc-card p-5 overflow-x-auto">
-            <h3 className="text-sm font-semibold text-slate-100 mb-3">Per-Class Classification Report</h3>
+            <h3 className="text-sm font-bold text-slate-900 mb-3">Per-Class Classification Report</h3>
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-800 text-slate-400 uppercase">
+                <tr className="border-b border-slate-200 text-slate-500 uppercase">
                   <th className="py-2 pr-3">Traffic Class</th>
                   <th className="py-2 pr-3">Precision</th>
                   <th className="py-2 pr-3">Recall</th>
@@ -218,16 +218,16 @@ export function ModelPerformancePage() {
                   <th className="py-2">Support</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60 font-mono tabular-nums">
+              <tbody className="divide-y divide-slate-100 font-mono tabular-nums">
                 {classes.map((cname) => {
                   const row = report[cname] || {};
                   return (
                     <tr key={cname}>
-                      <td className="py-2 pr-3 font-sans font-medium text-slate-200">{cname}</td>
-                      <td className="py-2 pr-3 text-cyan-300">{((row.precision || 0) * 100).toFixed(2)}%</td>
-                      <td className="py-2 pr-3 text-emerald-300">{((row.recall || 0) * 100).toFixed(2)}%</td>
-                      <td className="py-2 pr-3 text-violet-300">{((row["f1-score"] || 0) * 100).toFixed(2)}%</td>
-                      <td className="py-2 text-slate-400">{Math.round(row.support || 0).toLocaleString()}</td>
+                      <td className="py-2 pr-3 font-sans font-semibold text-slate-900">{cname}</td>
+                      <td className="py-2 pr-3 text-blue-700">{((row.precision || 0) * 100).toFixed(2)}%</td>
+                      <td className="py-2 pr-3 text-emerald-700">{((row.recall || 0) * 100).toFixed(2)}%</td>
+                      <td className="py-2 pr-3 text-indigo-700">{((row["f1-score"] || 0) * 100).toFixed(2)}%</td>
+                      <td className="py-2 text-slate-500">{Math.round(row.support || 0).toLocaleString()}</td>
                     </tr>
                   );
                 })}
@@ -237,13 +237,13 @@ export function ModelPerformancePage() {
 
           {cm.length > 0 && (
             <div className="soc-card p-5 overflow-x-auto">
-              <h3 className="text-sm font-semibold text-slate-100 mb-3">Confusion Matrix (Test Counts)</h3>
+              <h3 className="text-sm font-bold text-slate-900 mb-3">Confusion Matrix (Test Counts)</h3>
               <table className="w-full text-[11px] font-mono tabular-nums border-collapse">
                 <thead>
                   <tr>
-                    <th className="p-1.5 text-left text-slate-400">True \ Pred</th>
+                    <th className="p-1.5 text-left text-slate-500">True \ Pred</th>
                     {classes.map((c) => (
-                      <th key={c} className="p-1.5 text-right text-slate-400 truncate max-w-[68px]" title={c}>
+                      <th key={c} className="p-1.5 text-right text-slate-500 truncate max-w-[68px]" title={c}>
                         {c.slice(0, 7)}
                       </th>
                     ))}
@@ -253,8 +253,8 @@ export function ModelPerformancePage() {
                   {cm.map((row, rIdx) => {
                     const rowSum = row.reduce((a, b) => a + b, 0) || 1;
                     return (
-                      <tr key={classes[rIdx] || rIdx} className="border-t border-slate-800/60">
-                        <td className="p-1.5 font-sans font-medium text-slate-300 whitespace-nowrap">
+                      <tr key={classes[rIdx] || rIdx} className="border-t border-slate-100">
+                        <td className="p-1.5 font-sans font-semibold text-slate-800 whitespace-nowrap">
                           {classes[rIdx]}
                         </td>
                         {row.map((val, cIdx) => {
@@ -264,18 +264,18 @@ export function ModelPerformancePage() {
                             <td
                               key={cIdx}
                               title={`${classes[rIdx]} → ${classes[cIdx]}: ${val.toLocaleString()} (${(ratio * 100).toFixed(1)}%)`}
-                              className={`p-1.5 text-right rounded-xs ${
+                              className={`p-1.5 text-right rounded-sm ${
                                 isDiag
-                                  ? "text-cyan-200 font-semibold"
+                                  ? "text-blue-900 font-bold"
                                   : val > 0
-                                  ? "text-rose-300/90"
-                                  : "text-slate-600"
+                                  ? "text-rose-700 font-medium"
+                                  : "text-slate-300"
                               }`}
                               style={{
                                 backgroundColor: isDiag
-                                  ? `rgba(6, 182, 212, ${0.08 + ratio * 0.35})`
+                                  ? `rgba(37, 99, 235, ${0.08 + ratio * 0.25})`
                                   : val > 0
-                                  ? `rgba(244, 63, 94, ${Math.min(0.25, ratio * 0.5)})`
+                                  ? `rgba(225, 29, 72, ${Math.min(0.18, ratio * 0.4)})`
                                   : "transparent",
                               }}
                             >
@@ -296,10 +296,10 @@ export function ModelPerformancePage() {
       {/* ANN Architecture & Training Config */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div className="soc-card p-5 lg:col-span-2 overflow-x-auto">
-          <h3 className="text-sm font-semibold text-slate-100 mb-3">TensorFlow / Keras ANN Layer Architecture</h3>
+          <h3 className="text-sm font-bold text-slate-900 mb-3">TensorFlow / Keras ANN Layer Architecture</h3>
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-800 text-slate-400 uppercase">
+              <tr className="border-b border-slate-200 text-slate-500 uppercase">
                 <th className="py-2 pr-3">Layer</th>
                 <th className="py-2 pr-3">Type</th>
                 <th className="py-2 pr-3">Units / Rate</th>
@@ -308,15 +308,15 @@ export function ModelPerformancePage() {
                 <th className="py-2">Params</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60 font-mono">
+            <tbody className="divide-y divide-slate-100 font-mono">
               {(meta.architecture || []).map((layer) => (
                 <tr key={layer.name}>
-                  <td className="py-2 pr-3 text-slate-200">{layer.name}</td>
-                  <td className="py-2 pr-3 text-cyan-300">{layer.type}</td>
-                  <td className="py-2 pr-3 text-slate-300">{layer.units ?? layer.rate ?? "-"}</td>
-                  <td className="py-2 pr-3 text-violet-300">{layer.activation || "-"}</td>
-                  <td className="py-2 pr-3 text-slate-400">{layer.output_shape}</td>
-                  <td className="py-2 text-slate-300">{layer.params?.toLocaleString()}</td>
+                  <td className="py-2 pr-3 font-semibold text-slate-800">{layer.name}</td>
+                  <td className="py-2 pr-3 text-blue-700">{layer.type}</td>
+                  <td className="py-2 pr-3 text-slate-700">{layer.units ?? layer.rate ?? "-"}</td>
+                  <td className="py-2 pr-3 text-indigo-700">{layer.activation || "-"}</td>
+                  <td className="py-2 pr-3 text-slate-500">{layer.output_shape}</td>
+                  <td className="py-2 text-slate-700">{layer.params?.toLocaleString()}</td>
                 </tr>
               ))}
             </tbody>
@@ -324,11 +324,11 @@ export function ModelPerformancePage() {
         </div>
 
         <div className="soc-card p-5 space-y-2.5 text-xs">
-          <h3 className="text-sm font-semibold text-slate-100 mb-2">Training Configuration</h3>
+          <h3 className="text-sm font-bold text-slate-900 mb-2">Training Configuration</h3>
           {Object.entries(meta.training_config || {}).map(([k, v]) => (
-            <div key={k} className="flex justify-between border-b border-slate-800/60 pb-1.5">
-              <span className="text-slate-400">{k}</span>
-              <span className="font-mono text-slate-200">{String(v)}</span>
+            <div key={k} className="flex justify-between border-b border-slate-100 pb-1.5">
+              <span className="text-slate-500">{k}</span>
+              <span className="font-mono font-medium text-slate-800">{String(v)}</span>
             </div>
           ))}
         </div>
@@ -336,7 +336,7 @@ export function ModelPerformancePage() {
 
       {/* Diagnostic PNG Plots */}
       <div className="space-y-3">
-        <h2 className="text-lg font-semibold text-slate-100">
+        <h2 className="text-lg font-bold text-slate-900">
           Evaluation & Diagnostic Plots (Click any chart to expand)
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -349,13 +349,13 @@ export function ModelPerformancePage() {
                 className="soc-card-interactive p-4 cursor-pointer group"
               >
                 <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300">{p.title}</h3>
-                  <Maximize2 className="w-3.5 h-3.5 text-slate-500 group-hover:text-cyan-400 transition" />
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">{p.title}</h3>
+                  <Maximize2 className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 transition" />
                 </div>
                 <img
                   src={url}
                   alt={p.title}
-                  className="w-full rounded-lg border border-slate-800 bg-[#0b1120]"
+                  className="w-full rounded-lg border border-slate-200 bg-white"
                   loading="lazy"
                 />
               </div>

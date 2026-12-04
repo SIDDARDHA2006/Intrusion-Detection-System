@@ -1,7 +1,7 @@
 {
   "version": "v1.1.0",
-  "created_at": "2026-12-04T20:21:14.537372+00:00",
-  "total_pipeline_seconds": 98.65,
+  "created_at": "2026-12-04T20:35:32.454898+00:00",
+  "total_pipeline_seconds": 106.17,
   "is_demo_data": false,
   "dataset": {
     "name": "CICIDS2017 (UNB MachineLearningCSV)",
@@ -128,16 +128,16 @@
     "class_weighting": "balanced_power_0.40_clipped_[0.75,6.0]"
   },
   "evaluation_summary": {
-    "accuracy": 0.98923,
-    "precision_macro": 0.710552,
-    "recall_macro": 0.928153,
-    "f1_macro": 0.7476,
-    "precision_weighted": 0.995111,
-    "recall_weighted": 0.98923,
-    "f1_weighted": 0.991719,
-    "roc_auc_macro": 0.975345,
-    "roc_auc_weighted": 0.999844
+    "accuracy": 0.990128,
+    "precision_macro": 0.716301,
+    "recall_macro": 0.945674,
+    "f1_macro": 0.758499,
+    "precision_weighted": 0.994659,
+    "recall_weighted": 0.990128,
+    "f1_weighted": 0.99199,
+    "roc_auc_macro": 0.995884,
+    "roc_auc_weighted": 0.99985
   },
-  "selection_rationale": "On the held-out test set, Decision Tree achieved the highest Macro F1-score (0.8696) and Decision Tree led in Accuracy (0.9973), while the ANN achieved Macro F1=0.7476 and Accuracy=0.9892 (vs Random Forest Macro F1=0.8643). The ANN remains well-suited for NetSentinel because it outputs smooth continuous class probabilities for risk tiering, supports GPU/vectorized mini-batch inference (0.42 ms / 1k flows), and integrates with gradient/perturbation SHAP explainability; future versions can ensemble or fine-tune with tree baselines.",
+  "selection_rationale": "On the held-out test set, Decision Tree achieved the highest Macro F1-score (0.8696) and Decision Tree led in Accuracy (0.9973), while the ANN achieved Macro F1=0.7585 and Accuracy=0.9901 (vs Random Forest Macro F1=0.8643). The ANN remains well-suited for NetSentinel because it outputs smooth continuous class probabilities for risk tiering, supports GPU/vectorized mini-batch inference (0.49 ms / 1k flows), and integrates with gradient/perturbation SHAP explainability; future versions can ensemble or fine-tune with tree baselines.",
   "eda_summary_path": "ml/evaluation/eda/eda_summary.json"
 }

@@ -40,16 +40,16 @@ logger = logging.getLogger("netsentinel.evaluate")
 
 plt.rcParams.update(
     {
-        "figure.facecolor": "#0b1120",
-        "axes.facecolor": "#111827",
-        "axes.edgecolor": "#1e293b",
-        "axes.labelcolor": "#cbd5e1",
-        "text.color": "#e2e8f0",
-        "xtick.color": "#94a3b8",
-        "ytick.color": "#94a3b8",
-        "grid.color": "#1e293b",
-        "savefig.facecolor": "#0b1120",
-        "savefig.edgecolor": "#0b1120",
+        "figure.facecolor": "#ffffff",
+        "axes.facecolor": "#ffffff",
+        "axes.edgecolor": "#cbd5e1",
+        "axes.labelcolor": "#334155",
+        "text.color": "#0f172a",
+        "xtick.color": "#475569",
+        "ytick.color": "#475569",
+        "grid.color": "#e2e8f0",
+        "savefig.facecolor": "#ffffff",
+        "savefig.edgecolor": "#ffffff",
     }
 )
 
@@ -162,7 +162,7 @@ def _plot_confusion_matrix(cm: np.ndarray, class_names: list[str], plots_dir: Pa
         xticklabels=class_names,
         yticklabels=class_names,
         linewidths=0.4,
-        linecolor="#0b1120",
+        linecolor="#ffffff",
         annot_kws={"size": 7.5},
         ax=ax,
     )
